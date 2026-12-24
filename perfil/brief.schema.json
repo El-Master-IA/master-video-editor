@@ -1,0 +1,737 @@
+{
+  "$defs": {
+    "AjustesLinea": {
+      "additionalProperties": false,
+      "properties": {
+        "velocidad": {
+          "anyOf": [
+            {
+              "maximum": 1.5,
+              "minimum": 0.5,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Velocidad"
+        },
+        "subtitulos": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subtitulos"
+        },
+        "palabras_por_pagina": {
+          "anyOf": [
+            {
+              "maximum": 10,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Palabras Por Pagina"
+        },
+        "color": {
+          "anyOf": [
+            {
+              "enum": [
+                "dopamine",
+                "cinematic",
+                "warm",
+                "cool",
+                "bw",
+                "none"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Color"
+        },
+        "musica": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Musica"
+        },
+        "volumen_musica": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Volumen Musica"
+        },
+        "sfx": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sfx"
+        },
+        "broll_por_minuto": {
+          "anyOf": [
+            {
+              "maximum": 30,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Broll Por Minuto"
+        },
+        "silencio_max_s": {
+          "anyOf": [
+            {
+              "maximum": 2,
+              "minimum": 0.1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Silencio Max S"
+        }
+      },
+      "title": "AjustesLinea",
+      "type": "object"
+    },
+    "Colores": {
+      "additionalProperties": false,
+      "properties": {
+        "primario": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Color principal de la marca (#RRGGBB)",
+          "title": "Primario"
+        },
+        "secundario": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Secundario"
+        },
+        "acento": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Color de resaltado (palabra activa, CTA)",
+          "title": "Acento"
+        },
+        "fondo": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fondo"
+        },
+        "texto": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Texto"
+        }
+      },
+      "title": "Colores",
+      "type": "object"
+    },
+    "Edicion": {
+      "additionalProperties": false,
+      "properties": {
+        "velocidad": {
+          "default": 1.0,
+          "maximum": 1.5,
+          "minimum": 0.5,
+          "title": "Velocidad",
+          "type": "number"
+        },
+        "tono": {
+          "default": "energetico",
+          "enum": [
+            "energetico",
+            "educativo",
+            "elegante",
+            "divertido",
+            "cercano",
+            "serio"
+          ],
+          "title": "Tono",
+          "type": "string"
+        },
+        "subtitulos": {
+          "$ref": "#/$defs/Subtitulos",
+          "default": {
+            "plantilla": "impacto",
+            "fuente": null,
+            "colores": {},
+            "usar_colores_de_marca": true,
+            "palabras_por_pagina": null
+          }
+        },
+        "look_color": {
+          "default": "none",
+          "enum": [
+            "dopamine",
+            "cinematic",
+            "warm",
+            "cool",
+            "bw",
+            "none"
+          ],
+          "title": "Look Color",
+          "type": "string"
+        },
+        "musica": {
+          "$ref": "#/$defs/Musica",
+          "default": {
+            "usar": true,
+            "estilo": null,
+            "fuente": "gratis",
+            "volumen": 0.12
+          }
+        },
+        "sfx": {
+          "default": false,
+          "title": "Sfx",
+          "type": "boolean"
+        },
+        "motion": {
+          "$ref": "#/$defs/Motion",
+          "default": {
+            "intro": false,
+            "lower_third": false,
+            "cta": true,
+            "texto_en_pantalla": true,
+            "cta_texto": null
+          }
+        },
+        "broll_por_minuto": {
+          "anyOf": [
+            {
+              "maximum": 30,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Broll Por Minuto"
+        }
+      },
+      "title": "Edicion",
+      "type": "object"
+    },
+    "LineaElegida": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Una de lineas/lineas.json",
+          "title": "Id",
+          "type": "string"
+        },
+        "redes": {
+          "default": [],
+          "items": {
+            "enum": [
+              "instagram",
+              "tiktok",
+              "youtube",
+              "youtube-shorts",
+              "facebook",
+              "linkedin",
+              "x"
+            ],
+            "type": "string"
+          },
+          "title": "Redes",
+          "type": "array"
+        },
+        "formato": {
+          "anyOf": [
+            {
+              "enum": [
+                "9:16",
+                "16:9",
+                "1:1",
+                "4:5"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Formato"
+        },
+        "referencias": {
+          "default": [],
+          "description": "1-2 videos o links de referencia de esta línea",
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 2,
+          "title": "Referencias",
+          "type": "array"
+        },
+        "notas": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Notas"
+        },
+        "ajustes": {
+          "$ref": "#/$defs/AjustesLinea",
+          "default": {
+            "velocidad": null,
+            "subtitulos": null,
+            "palabras_por_pagina": null,
+            "color": null,
+            "musica": null,
+            "volumen_musica": null,
+            "sfx": null,
+            "broll_por_minuto": null,
+            "silencio_max_s": null
+          }
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "LineaElegida",
+      "type": "object"
+    },
+    "Marca": {
+      "additionalProperties": false,
+      "properties": {
+        "nombre": {
+          "minLength": 1,
+          "title": "Nombre",
+          "type": "string"
+        },
+        "handle": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "@usuario en redes",
+          "title": "Handle"
+        },
+        "logo": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Ruta del logo (PNG con transparencia), p. ej. perfil/marca/logo.png",
+          "title": "Logo"
+        },
+        "web": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Web"
+        },
+        "colores": {
+          "$ref": "#/$defs/Colores",
+          "default": {
+            "primario": null,
+            "secundario": null,
+            "acento": null,
+            "fondo": null,
+            "texto": null
+          }
+        },
+        "tipografias": {
+          "$ref": "#/$defs/Tipografias",
+          "default": {
+            "titulos": "Anton",
+            "texto": "Poppins"
+          }
+        }
+      },
+      "required": [
+        "nombre"
+      ],
+      "title": "Marca",
+      "type": "object"
+    },
+    "Motion": {
+      "additionalProperties": false,
+      "properties": {
+        "intro": {
+          "default": false,
+          "title": "Intro",
+          "type": "boolean"
+        },
+        "lower_third": {
+          "default": false,
+          "title": "Lower Third",
+          "type": "boolean"
+        },
+        "cta": {
+          "default": true,
+          "title": "Cta",
+          "type": "boolean"
+        },
+        "texto_en_pantalla": {
+          "default": true,
+          "title": "Texto En Pantalla",
+          "type": "boolean"
+        },
+        "cta_texto": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Ej.: Sígueme para más",
+          "title": "Cta Texto"
+        }
+      },
+      "title": "Motion",
+      "type": "object"
+    },
+    "Musica": {
+      "additionalProperties": false,
+      "properties": {
+        "usar": {
+          "default": true,
+          "title": "Usar",
+          "type": "boolean"
+        },
+        "estilo": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Ej.: lofi, upbeat, piano, corporativo",
+          "title": "Estilo"
+        },
+        "fuente": {
+          "default": "gratis",
+          "enum": [
+            "gratis",
+            "ia"
+          ],
+          "title": "Fuente",
+          "type": "string"
+        },
+        "volumen": {
+          "default": 0.12,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Volumen",
+          "type": "number"
+        }
+      },
+      "title": "Musica",
+      "type": "object"
+    },
+    "Proveedores": {
+      "additionalProperties": false,
+      "properties": {
+        "permitidos": {
+          "default": [],
+          "items": {
+            "enum": [
+              "gemini-pago",
+              "openai",
+              "elevenlabs",
+              "fal",
+              "replicate",
+              "apimart",
+              "openrouter",
+              "magnific"
+            ],
+            "type": "string"
+          },
+          "title": "Permitidos",
+          "type": "array"
+        },
+        "tope_gasto_usd_mes": {
+          "default": 0,
+          "description": "0 = todo gratis; nada de pago sin subir este tope",
+          "minimum": 0,
+          "title": "Tope Gasto Usd Mes",
+          "type": "number"
+        }
+      },
+      "title": "Proveedores",
+      "type": "object"
+    },
+    "Subtitulos": {
+      "additionalProperties": false,
+      "properties": {
+        "plantilla": {
+          "default": "impacto",
+          "description": "Plantilla del catálogo o estilo clásico",
+          "title": "Plantilla",
+          "type": "string"
+        },
+        "fuente": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Familia de Google Fonts; vacío = la de la plantilla",
+          "title": "Fuente"
+        },
+        "colores": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "default": {},
+          "description": "texto, activo, borde (#RRGGBB)",
+          "title": "Colores",
+          "type": "object"
+        },
+        "usar_colores_de_marca": {
+          "default": true,
+          "title": "Usar Colores De Marca",
+          "type": "boolean"
+        },
+        "palabras_por_pagina": {
+          "anyOf": [
+            {
+              "maximum": 10,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Palabras Por Pagina"
+        }
+      },
+      "title": "Subtitulos",
+      "type": "object"
+    },
+    "Tipografias": {
+      "additionalProperties": false,
+      "properties": {
+        "titulos": {
+          "default": "Anton",
+          "description": "Familia de Google Fonts para títulos y motion",
+          "title": "Titulos",
+          "type": "string"
+        },
+        "texto": {
+          "default": "Poppins",
+          "description": "Familia de Google Fonts para textos y subtítulos",
+          "title": "Texto",
+          "type": "string"
+        }
+      },
+      "title": "Tipografias",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1,
+      "default": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "marca": {
+      "$ref": "#/$defs/Marca"
+    },
+    "lineas": {
+      "items": {
+        "$ref": "#/$defs/LineaElegida"
+      },
+      "minItems": 1,
+      "title": "Lineas",
+      "type": "array"
+    },
+    "linea_por_defecto": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Linea Por Defecto"
+    },
+    "edicion": {
+      "$ref": "#/$defs/Edicion",
+      "default": {
+        "velocidad": 1.0,
+        "tono": "energetico",
+        "subtitulos": {
+          "colores": {},
+          "fuente": null,
+          "palabras_por_pagina": null,
+          "plantilla": "impacto",
+          "usar_colores_de_marca": true
+        },
+        "look_color": "none",
+        "musica": {
+          "estilo": null,
+          "fuente": "gratis",
+          "usar": true,
+          "volumen": 0.12
+        },
+        "sfx": false,
+        "motion": {
+          "cta": true,
+          "cta_texto": null,
+          "intro": false,
+          "lower_third": false,
+          "texto_en_pantalla": true
+        },
+        "broll_por_minuto": null
+      }
+    },
+    "idioma": {
+      "default": "es",
+      "maxLength": 5,
+      "minLength": 2,
+      "title": "Idioma",
+      "type": "string"
+    },
+    "muletillas_propias": {
+      "default": [],
+      "description": "Ej.: 'o sea', 'bueno', 'tipo'",
+      "items": {
+        "type": "string"
+      },
+      "title": "Muletillas Propias",
+      "type": "array"
+    },
+    "proveedores": {
+      "$ref": "#/$defs/Proveedores",
+      "default": {
+        "permitidos": [],
+        "tope_gasto_usd_mes": 0.0
+      }
+    },
+    "motor_motion": {
+      "default": "hyperframes",
+      "enum": [
+        "hyperframes",
+        "remotion"
+      ],
+      "title": "Motor Motion",
+      "type": "string"
+    }
+  },
+  "required": [
+    "marca",
+    "lineas"
+  ],
+  "title": "Brief del Master Video Editor",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,20 @@
+$ python3 -I tools/editar.py videos/clip-prueba.mp4 --api http://127.0.0.1:48731 --guion guiones/clip-prueba.txt --musica recursos/musica/pad-sintetico.wav   # sin llaves: modo sin LLM
+Línea: Reel hablado a cámara (reel-hablado) · guía lineas/reel-hablado.md
+Subtítulos impacto · color dopamine · velocidad 1.15x
+1/4 Subiendo clip-prueba.mp4…
+  1080x1920 · 11.5 s
+2/4 Preparando (transcripción, cortes, subtítulos, b-roll, SFX)…
+    2% Iniciando pipeline DAG... (modo sin LLM: reglas en vez de Gemini)
+    8% Detectando silencios...
+  100% Listo para exportar
+  Corte: 11.5 s → 5.85 s · 4 silencios · 1 muletillas · 0 tropiezos · 0 repeticiones · b-roll 0 · modo sin_llm
+3/4 Exportando…
+    0% Queued
+  100% Export complete
+  Acelerando a 1.15x…
+4/4 Música de fondo con ducking…
+  Informe de corte fino: videos/editados/clip-prueba-editado.qa-corte.md
+
+Listo en 586 s → videos/editados/clip-prueba-editado-1.15x-musica.mp4
+Revísalo con: python -I tools/qa_video.py "videos/editados/clip-prueba-editado-1.15x-musica.mp4"
+exit=0

@@ -1,0 +1,11 @@
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:48731/
+307
+$ curl -s http://127.0.0.1:48731/jobs
+{}
+$ curl -s http://127.0.0.1:48731/plantillas
+16 plantillas; dibujables: impacto, clasico, karaoke, neon, caja, marcador, rebote, maquina, mrbeast, minimal, cine, sombra3d, glitch, burbuja
+GET / (siguiendo redirección) -> 200 http://127.0.0.1:48731/frontend/index.html
+$ (apagar el servidor) kill <pid de uvicorn en 127.0.0.1:48731>
+$ curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:48731/jobs
+000
+(000 = ya no responde: servidor detenido)

@@ -1,0 +1,10 @@
+$ gitleaks git . --redact   (historial completo de la rama, commit 64d8ac8)
+2:33AM INF 10 commits scanned.
+2:33AM INF scanned ~937837 bytes (937.84 KB) in 6.07s
+2:33AM INF no leaks found
+exit=0
+
+$ gitleaks dir . --redact   (árbol de trabajo; respeta .gitignore)
+2:33AM INF scanned ~1476270 bytes (1.48 MB) in 1.51s
+2:33AM INF no leaks found
+exit=0

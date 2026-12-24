@@ -1,0 +1,20 @@
+$ python3 -I tools/qa_video.py videos/editados/clip-prueba-editado-1.15x-musica.mp4 --original videos/clip-prueba.mp4
+{
+  "video": "videos/editados/clip-prueba-editado-1.15x-musica.mp4",
+  "duracion_s": 5.06,
+  "resolucion": "1080x1920",
+  "orientacion": "vertical",
+  "fps": 30.0,
+  "audio": true,
+  "lufs": -14.6,
+  "pico_dbfs": -1.9,
+  "negros": [],
+  "problemas": [],
+  "duracion_original_s": 11.5,
+  "recorte_pct": 56.0,
+  "hoja_contacto": "videos/editados/clip-prueba-editado-1.15x-musica.qa.jpg",
+  "zona_segura": "en la hoja: verde = zona segura IG+TikTok; naranja = banda de comentarios (sin texto); rojo = lo tapa la interfaz. Subtítulos, títulos y caras van en verde."
+}
+
+OK
+exit=0

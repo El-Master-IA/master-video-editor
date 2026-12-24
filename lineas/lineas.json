@@ -1,0 +1,51 @@
+{
+  "_nota": "Valores por defecto de cada línea de edición. El brief (perfil/brief.json) los puede cambiar por línea en 'ajustes'. La guía de cada línea está en lineas/<id>.md. Los tiempos van en segundos.",
+  "reel-hablado": {
+    "nombre": "Reel hablado a cámara",
+    "formato": "9:16", "redes": ["instagram", "tiktok", "youtube-shorts"],
+    "duracion_s": [20, 60], "velocidad": 1.1,
+    "subtitulos": "impacto", "palabras_por_pagina": 3, "color": "dopamine",
+    "musica": true, "volumen_musica": 0.12, "sfx": true, "broll_por_minuto": 6,
+    "motion": ["texto_en_pantalla", "cta"], "silencio_max_s": 0.25
+  },
+  "ugc-testimonio": {
+    "nombre": "UGC / testimonio",
+    "formato": "9:16", "redes": ["instagram", "tiktok"],
+    "duracion_s": [15, 45], "velocidad": 1.05,
+    "subtitulos": "clasico", "palabras_por_pagina": 5, "color": "warm",
+    "musica": true, "volumen_musica": 0.08, "sfx": false, "broll_por_minuto": 4,
+    "motion": ["cta"], "silencio_max_s": 0.35
+  },
+  "anuncio": {
+    "nombre": "Anuncio (gancho × cuerpo × CTA)",
+    "formato": "9:16", "redes": ["instagram", "tiktok", "facebook"],
+    "duracion_s": [15, 30], "velocidad": 1.15,
+    "subtitulos": "caja", "palabras_por_pagina": 3, "color": "dopamine",
+    "musica": true, "volumen_musica": 0.15, "sfx": true, "broll_por_minuto": 10,
+    "motion": ["texto_en_pantalla", "cta"], "silencio_max_s": 0.2
+  },
+  "tutorial-pantalla": {
+    "nombre": "Tutorial con grabación de pantalla",
+    "formato": "16:9", "redes": ["youtube"],
+    "duracion_s": [120, 900], "velocidad": 1.0,
+    "subtitulos": "minimal", "palabras_por_pagina": 6, "color": "none",
+    "musica": true, "volumen_musica": 0.06, "sfx": false, "broll_por_minuto": 0,
+    "motion": ["intro", "lower_third", "cta"], "silencio_max_s": 0.5
+  },
+  "noticia": {
+    "nombre": "Noticia / nota informativa",
+    "formato": "9:16", "redes": ["instagram", "tiktok", "facebook"],
+    "duracion_s": [30, 90], "velocidad": 1.05,
+    "subtitulos": "clasico", "palabras_por_pagina": 5, "color": "cool",
+    "musica": true, "volumen_musica": 0.08, "sfx": false, "broll_por_minuto": 8,
+    "motion": ["lower_third", "texto_en_pantalla", "cta"], "silencio_max_s": 0.3
+  },
+  "clase-podcast": {
+    "nombre": "Clase o podcast (horizontal, con capítulos)",
+    "formato": "16:9", "redes": ["youtube"],
+    "duracion_s": [600, 5400], "velocidad": 1.0,
+    "subtitulos": "cine", "palabras_por_pagina": 8, "color": "none",
+    "musica": false, "volumen_musica": 0.05, "sfx": false, "broll_por_minuto": 0,
+    "motion": ["intro", "lower_third"], "silencio_max_s": 0.8
+  }
+}

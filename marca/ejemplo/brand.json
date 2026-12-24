@@ -1,0 +1,8 @@
+{
+  "_nota": "Marca genérica de ejemplo para los motion graphics (HyperFrames y Remotion). La de cada persona sale de su brief (perfil/brief.json → marca) o de marca/<slug>/brand.json con esta misma forma.",
+  "nombre": "Marca de Ejemplo",
+  "handle": "@marcadeejemplo",
+  "colores": {"fondo": "#0B0B0F", "primario": "#FACC15", "secundario": "#1F2937", "texto": "#FFFFFF"},
+  "tipografias": {"titulos": "Anton", "texto": "Poppins"},
+  "logo": null
+}

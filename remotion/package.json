@@ -1,0 +1,22 @@
+{
+  "name": "master-video-editor-remotion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Motor de motion OPCIONAL con Remotion: intro, lower third, cifra, cita, transición y CTA parametrizados por la marca del brief. Revisa la licencia de Remotion (README → Licencias).",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "remotion render src/index.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.529",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.529",
+    "zod": "3.23.8"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "typescript": "5.6.3"
+  }
+}

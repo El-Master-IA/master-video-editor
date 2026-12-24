@@ -1,0 +1,35 @@
+# claves
+.env
+.env.local
+app/.env
+
+# videos y recursos de cada persona (no se publican)
+videos/*
+!videos/.gitkeep
+recursos/*
+!recursos/.gitkeep
+motion/*
+!motion/.gitkeep
+perfil/*
+!perfil/.gitkeep
+!perfil/brief.ejemplo.json
+!perfil/brief.schema.json
+.prueba/
+
+# artefactos del editor
+app/uploads/*
+!app/uploads/.gitkeep
+app/outputs/*
+!app/outputs/.gitkeep
+app/api/tmp/*
+!app/api/tmp/.gitkeep
+
+# Python / Node
+app/.venv/
+.venv/
+__pycache__/
+*.pyc
+node_modules/
+
+.claude/settings.local.json
+.DS_Store

@@ -1,0 +1,108 @@
+{
+  "_nota": "Catálogo de plantillas de subtítulos. Nombres, descripciones y colores portados del catálogo de 16 plantillas del editor del estudio (Remotion/JSX) al motor ASS (libass + FFmpeg) de este kit. 'ass.disponible' dice si el motor las dibuja de verdad; 'ass.aproximada' marca las que pierden algún detalle del original (se explica en 'ass.diferencias'). Las fuentes son Google Fonts con licencia OFL incluidas en app/fuentes/.",
+  "impacto": {
+    "nombre": "Impacto (Hormozi)",
+    "descripcion": "Mayúsculas gruesas, palabra activa en color con rebote",
+    "defectos": {"palabrasPorPagina": 3, "mayusculas": true, "colores": {"texto": "#FFFFFF", "activo": "#FFE500", "borde": "#000000"}},
+    "ass": {"disponible": true, "fuente": "Poppins Black", "tamano": 92, "modo": "activa", "efecto": "pop", "borde": 7}
+  },
+  "clasico": {
+    "nombre": "Clásico",
+    "descripcion": "Frase completa, limpia y legible",
+    "defectos": {"palabrasPorPagina": 6, "mayusculas": false, "colores": {"texto": "#FFFFFF", "activo": "#FFFFFF", "borde": "#000000"}},
+    "ass": {"disponible": true, "fuente": "Poppins Bold", "tamano": 62, "modo": "frase", "efecto": "ninguno", "borde": 3, "sombra": 3}
+  },
+  "karaoke": {
+    "nombre": "Karaoke",
+    "descripcion": "Relleno de color progresivo palabra por palabra, como un karaoke",
+    "defectos": {"palabrasPorPagina": 5, "mayusculas": false, "colores": {"texto": "#FFFFFF", "activo": "#00E5A0", "borde": "#000000"}},
+    "ass": {"disponible": true, "fuente": "Poppins ExtraBold", "tamano": 74, "modo": "karaoke", "efecto": "relleno", "borde": 5}
+  },
+  "neon": {
+    "nombre": "Neón",
+    "descripcion": "Brillo pulsante tipo letrero de neón",
+    "defectos": {"palabrasPorPagina": 4, "mayusculas": true, "colores": {"texto": "#FFFFFF", "activo": "#39FF14", "borde": "#000000"}},
+    "ass": {"disponible": true, "fuente": "Poppins ExtraBold", "tamano": 80, "modo": "activa", "efecto": "neon", "borde": 4,
+            "aproximada": true, "diferencias": "el brillo es fijo (desenfoque del contorno), no pulsa"}
+  },
+  "caja": {
+    "nombre": "Caja",
+    "descripcion": "Fondo redondeado que salta a la palabra activa",
+    "defectos": {"palabrasPorPagina": 4, "mayusculas": true, "colores": {"texto": "#FFFFFF", "activo": "#FFE500", "borde": "#000000"}},
+    "ass": {"disponible": true, "fuente": "Poppins ExtraBold", "tamano": 76, "modo": "activa", "efecto": "caja", "borde": 5,
+            "aproximada": true, "diferencias": "la caja tiene esquinas rectas (ASS no redondea)"}
+  },
+  "marcador": {
+    "nombre": "Marcador",
+    "descripcion": "Resaltador amarillo detrás de la palabra activa",
+    "defectos": {"palabrasPorPagina": 5, "mayusculas": false, "colores": {"texto": "#FFFFFF", "activo": "#FFE500", "borde": "#000000"}},
+    "ass": {"disponible": true, "fuente": "Poppins Bold", "tamano": 70, "modo": "activa", "efecto": "marcador", "borde": 4,
+            "aproximada": true, "diferencias": "el resaltado aparece de golpe (no se dibuja de izquierda a derecha); las palabras inactivas van en blanco con contorno para que se lean sobre cualquier fondo"}
+  },
+  "rebote": {
+    "nombre": "Rebote",
+    "descripcion": "Las palabras entran rebotando desde arriba",
+    "defectos": {"palabrasPorPagina": 4, "mayusculas": true, "colores": {"texto": "#FFFFFF", "activo": "#FFE500", "borde": "#000000"}},
+    "ass": {"disponible": true, "fuente": "Poppins Black", "tamano": 78, "modo": "aparece", "efecto": "pop", "borde": 6,
+            "aproximada": true, "diferencias": "cada palabra aparece con un salto de escala en vez de caer desde arriba"}
+  },
+  "maquina": {
+    "nombre": "Máquina de escribir",
+    "descripcion": "El texto aparece letra por letra con un cursor",
+    "defectos": {"palabrasPorPagina": 6, "mayusculas": false, "colores": {"texto": "#FFFFFF", "activo": "#FFE500", "borde": "#000000"}},
+    "ass": {"disponible": true, "fuente": "Poppins Bold", "tamano": 66, "modo": "letras", "efecto": "ninguno", "borde": 5}
+  },
+  "degradado": {
+    "nombre": "Degradado",
+    "descripcion": "Texto con gradiente de color animado",
+    "defectos": {"palabrasPorPagina": 4, "mayusculas": true, "colores": {"texto": "#FFFFFF", "activo": "#FFFFFF", "borde": "#000000"}},
+    "ass": {"disponible": false, "diferencias": "ASS no rellena texto con degradados. Usa 'impacto' o haz el título con HyperFrames."}
+  },
+  "mrbeast": {
+    "nombre": "MrBeast",
+    "descripcion": "Enorme, contorno grueso, colores alternos y leve rotación",
+    "defectos": {"palabrasPorPagina": 2, "mayusculas": true, "colores": {"texto": "#FFFFFF", "activo": "#FFE500", "borde": "#000000"}},
+    "ass": {"disponible": true, "fuente": "Anton", "tamano": 112, "modo": "activa", "efecto": "pop", "borde": 9,
+            "alternos": ["#FFE500", "#00E5FF", "#FF3D3D", "#4CFF4C"],
+            "aproximada": true, "diferencias": "sin rotación por palabra (en ASS gira toda la línea)"}
+  },
+  "minimal": {
+    "nombre": "Minimal",
+    "descripcion": "Fino, en minúsculas, discreto",
+    "defectos": {"palabrasPorPagina": 6, "mayusculas": false, "colores": {"texto": "#FFFFFF", "activo": "#FFFFFF", "borde": "#000000"}},
+    "ass": {"disponible": true, "fuente": "Poppins", "tamano": 48, "modo": "frase", "efecto": "ninguno", "borde": 0, "sombra": 2, "minusculas": true}
+  },
+  "cine": {
+    "nombre": "Cine",
+    "descripcion": "Subtítulo cinematográfico clásico con fundido",
+    "defectos": {"palabrasPorPagina": 8, "mayusculas": false, "colores": {"texto": "#FFFFFF", "activo": "#FFFFFF", "borde": "#000000"}},
+    "ass": {"disponible": true, "fuente": "Poppins", "tamano": 50, "modo": "frase", "efecto": "fundido", "borde": 0, "sombra": 2, "abajo": true}
+  },
+  "emoji": {
+    "nombre": "Emoji",
+    "descripcion": "Como Impacto, añade un emoji según palabras clave (dinero, fuego, amor...)",
+    "defectos": {"palabrasPorPagina": 3, "mayusculas": true, "colores": {"texto": "#FFFFFF", "activo": "#FFE500", "borde": "#000000"}},
+    "ass": {"disponible": false, "diferencias": "libass no dibuja emojis a color de forma fiable. Usa 'impacto'."}
+  },
+  "sombra3d": {
+    "nombre": "Sombra 3D",
+    "descripcion": "Sombra escalonada tipo extrusión en la palabra activa",
+    "defectos": {"palabrasPorPagina": 3, "mayusculas": true, "colores": {"texto": "#FFFFFF", "activo": "#FFE500", "borde": "#111111"}},
+    "ass": {"disponible": true, "fuente": "Poppins Black", "tamano": 88, "modo": "activa", "efecto": "sombra3d", "borde": 5,
+            "aproximada": true, "diferencias": "sombra sólida desplazada en vez de capas escalonadas"}
+  },
+  "glitch": {
+    "nombre": "Glitch",
+    "descripcion": "La palabra activa tiembla con capas rojo/cian desalineadas",
+    "defectos": {"palabrasPorPagina": 4, "mayusculas": true, "colores": {"texto": "#FFFFFF", "activo": "#FFFFFF", "borde": "#000000"}},
+    "ass": {"disponible": true, "fuente": "Poppins Black", "tamano": 84, "modo": "activa", "efecto": "glitch", "borde": 5,
+            "aproximada": true, "diferencias": "las capas rojo/cian se desplazan pero no se recortan por mitades"}
+  },
+  "burbuja": {
+    "nombre": "Burbuja",
+    "descripcion": "Globo de diálogo blanco con colita, estilo cómic",
+    "defectos": {"palabrasPorPagina": 6, "mayusculas": false, "colores": {"texto": "#111111", "activo": "#111111", "borde": "#FFFFFF"}},
+    "ass": {"disponible": true, "fuente": "Poppins Bold", "tamano": 54, "modo": "frase", "efecto": "globo", "borde": 18,
+            "aproximada": true, "diferencias": "globo rectangular sin colita"}
+  }
+}

@@ -1,0 +1,8 @@
+# Búsqueda de rastros de clientes, rutas y material privado
+
+Términos buscados (sin distinguir mayúsculas): nombres de clientes y marcas, rutas absolutas del servidor y del PC, correos
+personales, la referencia de voz clonada y el preset de color privado. Los términos no se escriben aquí para que este
+archivo no aparezca en la misma búsqueda.
+
+$ git grep -n -i -E '<términos>' HEAD          # árbol publicado
+coincidencias=0

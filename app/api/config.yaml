@@ -1,0 +1,17 @@
+api_keys:
+  # Las claves reales viven en .env (gitignored), no aquí. config.py las carga
+  # como variables de entorno y estas quedan sin usar (ver YOUR_ = placeholder).
+  google: "YOUR_GOOGLE_API_KEY"
+  openai: "YOUR_OPENAI_API_KEY"
+  elevenlabs: "YOUR_ELEVENLABS_API_KEY"
+  pexels: "YOUR_PEXELS_API_KEY"
+  fal: "YOUR_FAL_KEY"
+  replicate: "YOUR_REPLICATE_API_TOKEN"
+
+settings:
+  output_format: "mp4"
+  default_quality: "high"
+  max_video_duration: 600
+  cut_interval: 3
+  subtitle_style: "hormozi"
+  vertical_mode: true

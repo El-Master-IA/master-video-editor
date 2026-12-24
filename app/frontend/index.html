@@ -1,0 +1,3870 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tu editor de video con IA</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --bg: #0d0d0d;
+        --panel: #161616;
+        --panel-hover: #1c1c1c;
+        --border: #2a2a2a;
+        --border-light: #333;
+        --accent: #8b5cf6;
+        --accent-light: #a78bfa;
+        --accent-dark: #7c3aed;
+        --accent-glow: rgba(139, 92, 246, 0.25);
+        --text: #e4e4e7;
+        --text-dim: #71717a;
+        --text-bright: #fafafa;
+        --text-muted: #52525b;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --blue: #3b82f6;
+        --cyan: #06b6d4;
+        --orange: #f59e0b;
+        --green: #22c55e;
+        --red: #ef4444;
+        --purple: #8b5cf6;
+        --timeline-bg: #111;
+        --radius: 8px;
+        --radius-sm: 6px;
+        --radius-lg: 12px;
+      }
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+        font-size: 13px;
+      }
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter",
+          sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #333;
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #444;
+      }
+
+      /* ===== HEADER ===== */
+      .header {
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 16px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+        z-index: 100;
+        user-select: none;
+      }
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .logo {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--text-bright);
+        letter-spacing: -0.02em;
+      }
+      .logo-icon {
+        color: var(--accent);
+        margin-right: 4px;
+      }
+      .header-stage {
+        display: flex;
+        gap: 2px;
+        margin-left: 20px;
+      }
+      .stage-pill {
+        padding: 4px 12px;
+        font-size: 11px;
+        font-weight: 600;
+        border-radius: 4px;
+        cursor: pointer;
+        color: var(--text-dim);
+        transition: all 0.2s;
+        position: relative;
+      }
+      .stage-pill.active {
+        color: var(--text-bright);
+        background: rgba(139, 92, 246, 0.15);
+      }
+      .stage-pill.completed {
+        color: var(--success);
+      }
+      .stage-pill:hover {
+        color: var(--text);
+      }
+      .stage-pill .stage-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        font-size: 9px;
+        font-weight: 700;
+        background: var(--border);
+        color: var(--text-dim);
+        margin-right: 4px;
+      }
+      .stage-pill.active .stage-num {
+        background: var(--accent);
+        color: #fff;
+      }
+      .stage-pill.completed .stage-num {
+        background: var(--success);
+        color: #fff;
+      }
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .header-btn {
+        padding: 5px 10px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--text-dim);
+        font-size: 11px;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: inherit;
+      }
+      .header-btn:hover {
+        border-color: var(--accent);
+        color: var(--text);
+      }
+
+      /* ===== MAIN LAYOUT ===== */
+      .app-layout {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 260px 1fr 280px;
+        grid-template-rows: 1fr 200px;
+        overflow: hidden;
+      }
+
+      /* ===== PANELS ===== */
+      .panel {
+        background: var(--panel);
+        border-right: 1px solid var(--border);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .panel-right {
+        border-right: none;
+        border-left: 1px solid var(--border);
+      }
+      .panel-header {
+        padding: 10px 14px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-shrink: 0;
+      }
+      .panel-title {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .panel-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 10px;
+      }
+      .panel-tabs {
+        display: flex;
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+      .panel-tab {
+        flex: 1;
+        padding: 8px;
+        text-align: center;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-dim);
+        cursor: pointer;
+        transition: all 0.2s;
+        border-bottom: 2px solid transparent;
+      }
+      .panel-tab.active {
+        color: var(--text-bright);
+        border-bottom-color: var(--accent);
+      }
+      .panel-tab:hover {
+        color: var(--text);
+      }
+
+      /* ===== LEFT PANEL: ASSETS ===== */
+      .asset-section {
+        margin-bottom: 12px;
+      }
+      .asset-section-title {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        padding: 6px 4px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .asset-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 8px;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .asset-item:hover {
+        background: var(--panel-hover);
+      }
+      .asset-item.active {
+        background: rgba(139, 92, 246, 0.1);
+        outline: 1px solid rgba(139, 92, 246, 0.3);
+      }
+      .asset-thumb {
+        width: 48px;
+        height: 32px;
+        border-radius: 4px;
+        background: #222;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        overflow: hidden;
+        position: relative;
+      }
+      .asset-thumb img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .asset-thumb .duration-badge {
+        position: absolute;
+        bottom: 1px;
+        right: 1px;
+        font-size: 8px;
+        background: rgba(0, 0, 0, 0.8);
+        color: #fff;
+        padding: 0 3px;
+        border-radius: 2px;
+      }
+      .asset-info {
+        flex: 1;
+        min-width: 0;
+      }
+      .asset-name {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .asset-meta {
+        font-size: 10px;
+        color: var(--text-muted);
+      }
+
+      /* Upload area in left panel */
+      .upload-drop {
+        border: 1.5px dashed var(--border);
+        border-radius: var(--radius);
+        padding: 20px 12px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        margin: 8px 0;
+      }
+      .upload-drop:hover,
+      .upload-drop.dragover {
+        border-color: var(--accent);
+        background: rgba(139, 92, 246, 0.05);
+      }
+      .upload-drop-icon {
+        font-size: 24px;
+        margin-bottom: 6px;
+        display: block;
+        opacity: 0.5;
+      }
+      .upload-drop-text {
+        font-size: 11px;
+        color: var(--text-dim);
+      }
+      .upload-drop-text b {
+        color: var(--accent-light);
+      }
+      .upload-drop-hint {
+        font-size: 9px;
+        color: var(--text-muted);
+        margin-top: 4px;
+      }
+
+      /* Upload progress in asset list */
+      .upload-item-progress {
+        height: 2px;
+        background: var(--border);
+        border-radius: 1px;
+        margin-top: 3px;
+        overflow: hidden;
+      }
+      .upload-item-progress-fill {
+        height: 100%;
+        background: var(--accent);
+        border-radius: 1px;
+        transition: width 0.3s;
+      }
+
+      /* ===== CENTER: VIDEO PREVIEW ===== */
+      .preview-container {
+        background: #000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .preview-video {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        background: #000;
+        display: block;
+      }
+      .preview-subtitle {
+        position: absolute;
+        bottom: 60px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 6px 16px;
+        border-radius: 6px;
+        font-size: 18px;
+        font-weight: 700;
+        color: #fff;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
+        text-align: center;
+        max-width: 80%;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.15s;
+      }
+      .preview-subtitle.visible {
+        opacity: 1;
+      }
+      .preview-controls {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+        padding: 12px 16px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .preview-seekbar {
+        width: 100%;
+        height: 4px;
+        -webkit-appearance: none;
+        appearance: none;
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 2px;
+        cursor: pointer;
+        outline: none;
+      }
+      .preview-seekbar::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--accent);
+        cursor: pointer;
+        border: 2px solid #fff;
+      }
+      .preview-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .preview-bar-left,
+      .preview-bar-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .ctrl-btn {
+        background: none;
+        border: none;
+        color: #fff;
+        cursor: pointer;
+        font-size: 16px;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        transition: background 0.15s;
+        opacity: 0.85;
+      }
+      .ctrl-btn:hover {
+        opacity: 1;
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .time-display {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.7);
+        font-variant-numeric: tabular-nums;
+      }
+      .volume-slider {
+        width: 60px;
+        height: 3px;
+        -webkit-appearance: none;
+        appearance: none;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 2px;
+        cursor: pointer;
+        outline: none;
+      }
+      .volume-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #fff;
+        cursor: pointer;
+      }
+
+      /* Preview overlay states */
+      .preview-overlay {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 5;
+        transition: opacity 0.3s;
+      }
+      .preview-overlay.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .preview-overlay-icon {
+        font-size: 48px;
+        margin-bottom: 12px;
+        opacity: 0.5;
+      }
+      .preview-overlay-text {
+        font-size: 14px;
+        color: var(--text-dim);
+        text-align: center;
+      }
+
+      /* ===== RIGHT PANEL: PROPERTIES ===== */
+      .right-section {
+        margin-bottom: 16px;
+      }
+      .right-section-title {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 8px;
+        padding: 0 2px;
+      }
+
+      /* AI Instructions */
+      .ai-textarea {
+        width: 100%;
+        min-height: 72px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 8px 10px;
+        font-size: 12px;
+        color: var(--text);
+        resize: vertical;
+        font-family: inherit;
+        transition: border-color 0.2s;
+        line-height: 1.5;
+      }
+      .ai-textarea:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+      .ai-textarea::placeholder {
+        color: var(--text-muted);
+      }
+
+      /* Presets */
+      .presets-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        margin-top: 6px;
+      }
+      .preset-chip {
+        padding: 4px 10px;
+        border-radius: 99px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text-dim);
+        font-size: 10px;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: inherit;
+        white-space: nowrap;
+      }
+      .preset-chip:hover {
+        border-color: var(--accent);
+        color: var(--accent-light);
+        background: rgba(139, 92, 246, 0.06);
+      }
+      .preset-chip.active {
+        border-color: var(--accent);
+        color: var(--accent-light);
+        background: rgba(139, 92, 246, 0.1);
+      }
+
+      /* Subtitle styles */
+      .sub-styles {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        margin-top: 6px;
+      }
+      .sub-style {
+        padding: 8px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background: var(--bg);
+        cursor: pointer;
+        text-align: center;
+        transition: all 0.2s;
+      }
+      .sub-style:hover {
+        border-color: var(--border-light);
+      }
+      .sub-style.active {
+        border-color: var(--accent);
+        background: rgba(139, 92, 246, 0.06);
+      }
+      .sub-style-preview {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--text-bright);
+        margin-bottom: 2px;
+        min-height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .sub-style-name {
+        font-size: 9px;
+        color: var(--text-muted);
+      }
+      /* Style-specific previews */
+      .sub-style[data-style="hormozi"] .sub-style-preview {
+        color: #ffdd00;
+        text-shadow: 0 1px 4px rgba(255, 221, 0, 0.4);
+      }
+      .sub-style[data-style="beast"] .sub-style-preview {
+        color: #fff;
+        -webkit-text-stroke: 0.5px #000;
+        font-size: 13px;
+      }
+      .sub-style[data-style="minimal"] .sub-style-preview {
+        color: rgba(255, 255, 255, 0.8);
+        font-weight: 400;
+        font-size: 10px;
+      }
+      .sub-style[data-style="karaoke"] .sub-style-preview span {
+        color: var(--accent);
+      }
+      .sub-style[data-style="bouncy"] .sub-style-preview {
+        animation: bouncy-demo 1s ease infinite;
+      }
+      @keyframes bouncy-demo {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.05);
+        }
+      }
+
+      /* Toggle option */
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 5px 0;
+      }
+      .toggle-label {
+        font-size: 11px;
+        color: var(--text);
+      }
+      .toggle {
+        position: relative;
+        width: 34px;
+        height: 18px;
+        background: var(--border);
+        border-radius: 99px;
+        cursor: pointer;
+        transition: background 0.2s;
+        flex-shrink: 0;
+      }
+      .toggle.active {
+        background: var(--accent);
+      }
+      .toggle::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 14px;
+        height: 14px;
+        background: #fff;
+        border-radius: 50%;
+        transition: transform 0.2s;
+      }
+      .toggle.active::after {
+        transform: translateX(16px);
+      }
+
+      /* Slider option */
+      .slider-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 0;
+      }
+      .slider-row label {
+        font-size: 11px;
+        color: var(--text);
+        flex-shrink: 0;
+        min-width: 80px;
+      }
+      .slider-row input[type="range"] {
+        flex: 1;
+        -webkit-appearance: none;
+        appearance: none;
+        height: 4px;
+        background: var(--border);
+        border-radius: 99px;
+        outline: none;
+      }
+      .slider-row input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--accent);
+        cursor: pointer;
+        border: 2px solid var(--bg);
+      }
+      .slider-val {
+        font-size: 11px;
+        color: var(--accent-light);
+        font-weight: 700;
+        min-width: 22px;
+        text-align: center;
+      }
+
+      /* Main action button */
+      .ai-action-btn {
+        width: 100%;
+        margin-top: 12px;
+        padding: 12px;
+        border: none;
+        border-radius: var(--radius);
+        background: linear-gradient(
+          135deg,
+          var(--accent-dark),
+          var(--accent),
+          #c084fc
+        );
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: inherit;
+        transition:
+          transform 0.15s,
+          box-shadow 0.2s;
+        letter-spacing: 0.02em;
+        box-shadow: 0 4px 20px var(--accent-glow);
+      }
+      .ai-action-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 28px rgba(139, 92, 246, 0.35);
+      }
+      .ai-action-btn:active {
+        transform: translateY(0);
+      }
+      .ai-action-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+      .ai-action-btn .btn-spinner {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        border-top-color: #fff;
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+        margin-right: 6px;
+        vertical-align: middle;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Secondary button */
+      .ai-secondary-btn {
+        width: 100%;
+        margin-top: 6px;
+        padding: 10px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: transparent;
+        color: var(--text-dim);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.2s;
+      }
+      .ai-secondary-btn:hover {
+        border-color: var(--accent);
+        color: var(--text);
+      }
+
+      /* Progress display in right panel */
+      .progress-info {
+        margin-top: 8px;
+      }
+      .progress-step {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 0;
+        font-size: 11px;
+        color: var(--text-dim);
+      }
+      .progress-step.active {
+        color: var(--text);
+      }
+      .progress-step.done {
+        color: var(--success);
+      }
+      .progress-step-icon {
+        width: 18px;
+        text-align: center;
+        flex-shrink: 0;
+        font-size: 12px;
+      }
+      .mini-spinner {
+        display: inline-block;
+        width: 12px;
+        height: 12px;
+        border: 1.5px solid var(--border);
+        border-top-color: var(--accent);
+        border-radius: 50%;
+        animation: spin 0.6s linear infinite;
+      }
+      .progress-overall {
+        margin-top: 10px;
+      }
+      .progress-bar-bg {
+        height: 4px;
+        background: var(--border);
+        border-radius: 2px;
+        overflow: hidden;
+      }
+      .progress-bar-fill {
+        height: 100%;
+        border-radius: 2px;
+        width: 0;
+        transition: width 0.4s ease;
+        background: linear-gradient(
+          90deg,
+          var(--accent-dark),
+          var(--accent-light)
+        );
+        background-size: 200% 100%;
+        animation: shimmer 2s linear infinite;
+      }
+      @keyframes shimmer {
+        0% {
+          background-position: 200% 0;
+        }
+        100% {
+          background-position: -200% 0;
+        }
+      }
+      .progress-pct {
+        font-size: 10px;
+        color: var(--text-muted);
+        margin-top: 4px;
+        text-align: right;
+      }
+      .progress-message {
+        font-size: 11px;
+        color: var(--text-dim);
+        margin-top: 6px;
+        font-style: italic;
+      }
+
+      /* ===== TIMELINE ===== */
+      .timeline {
+        grid-column: 1/-1;
+        background: var(--timeline-bg);
+        border-top: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      .timeline-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+      .timeline-toolbar-btn {
+        background: none;
+        border: 1px solid var(--border);
+        color: var(--text-dim);
+        padding: 3px 8px;
+        font-size: 10px;
+        border-radius: 4px;
+        cursor: pointer;
+        font-family: inherit;
+        transition: all 0.15s;
+      }
+      .timeline-toolbar-btn:hover {
+        border-color: var(--accent);
+        color: var(--text);
+      }
+      .timeline-zoom {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-left: auto;
+      }
+      .timeline-zoom label {
+        font-size: 10px;
+        color: var(--text-muted);
+      }
+      .timeline-zoom input {
+        width: 80px;
+      }
+      .timeline-time-indicator {
+        font-size: 10px;
+        color: var(--text-dim);
+        font-variant-numeric: tabular-nums;
+        margin-left: 8px;
+      }
+
+      .timeline-body {
+        flex: 1;
+        overflow-x: auto;
+        overflow-y: auto;
+        position: relative;
+      }
+      .timeline-ruler {
+        height: 20px;
+        background: var(--bg);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        align-items: flex-end;
+        min-width: 100%;
+        padding-left: 80px;
+      }
+      .ruler-mark {
+        font-size: 8px;
+        color: var(--text-muted);
+        position: absolute;
+        bottom: 2px;
+        transform: translateX(-50%);
+      }
+      .ruler-tick {
+        position: absolute;
+        bottom: 0;
+        width: 1px;
+        height: 6px;
+        background: var(--border);
+      }
+
+      .timeline-tracks {
+        min-width: 100%;
+        position: relative;
+      }
+      .timeline-track {
+        display: flex;
+        align-items: center;
+        height: 32px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        position: relative;
+      }
+      .track-label {
+        width: 80px;
+        flex-shrink: 0;
+        padding: 0 10px;
+        font-size: 10px;
+        font-weight: 600;
+        color: var(--text-muted);
+        background: var(--timeline-bg);
+        position: sticky;
+        left: 0;
+        z-index: 1;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        border-right: 1px solid var(--border);
+      }
+      .track-content {
+        flex: 1;
+        position: relative;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      /* Timeline clips */
+      .t-clip {
+        position: absolute;
+        top: 3px;
+        height: calc(100% - 6px);
+        border-radius: 3px;
+        cursor: pointer;
+        transition: opacity 0.15s;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        padding: 0 4px;
+      }
+      .t-clip:hover {
+        opacity: 0.85;
+      }
+      .t-clip-label {
+        font-size: 8px;
+        color: #fff;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* Clip colors by type */
+      .t-clip.video {
+        background: var(--blue);
+      }
+      .t-clip.silence {
+        background: rgba(239, 68, 68, 0.35);
+        border: 1px solid rgba(239, 68, 68, 0.5);
+      }
+      .t-clip.filler {
+        background: rgba(245, 158, 11, 0.3);
+        border: 1px solid rgba(245, 158, 11, 0.5);
+      }
+      .t-clip.keep {
+        background: rgba(34, 197, 94, 0.2);
+        border: 1px solid rgba(34, 197, 94, 0.4);
+      }
+      .t-clip.broll {
+        background: var(--cyan);
+        opacity: 0.8;
+      }
+      .t-clip.subtitle {
+        background: rgba(139, 92, 246, 0.4);
+        border: 1px solid rgba(139, 92, 246, 0.6);
+      }
+      .t-clip.sfx {
+        background: rgba(168, 85, 247, 0.5);
+        border-radius: 50%;
+        width: 8px !important;
+        padding: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        height: 8px;
+      }
+      .t-clip.music {
+        background: rgba(34, 197, 94, 0.3);
+      }
+      .t-clip.transition-marker {
+        background: none;
+        border: none;
+        width: 12px !important;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 10px;
+        color: var(--warning);
+      }
+      .t-clip.zoom-marker {
+        background: none;
+        border: none;
+        width: 2px !important;
+        padding: 0;
+        border-left: 2px dashed var(--warning);
+        height: 100%;
+        top: 0;
+      }
+
+      /* Waveform track */
+      .waveform-bar {
+        position: absolute;
+        bottom: 0;
+        width: 2px;
+        background: rgba(139, 92, 246, 0.4);
+        border-radius: 1px 1px 0 0;
+      }
+
+      /* Playhead */
+      .playhead {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: var(--accent);
+        z-index: 10;
+        pointer-events: none;
+        left: 80px;
+      }
+      .playhead::before {
+        content: "";
+        position: absolute;
+        top: -2px;
+        left: -4px;
+        border-left: 5px solid transparent;
+        border-right: 5px solid transparent;
+        border-top: 6px solid var(--accent);
+      }
+
+      /* Cut marker on timeline */
+      .cut-line {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: var(--red);
+        opacity: 0.6;
+        z-index: 5;
+        pointer-events: none;
+      }
+
+      /* ===== STAGE-SPECIFIC VIEWS ===== */
+
+      /* Analysis view overlay on timeline */
+      .analysis-legend {
+        display: flex;
+        gap: 12px;
+        padding: 0 12px;
+        flex-shrink: 0;
+      }
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 9px;
+        color: var(--text-muted);
+      }
+      .legend-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+      }
+
+      /* Export stats */
+      .export-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .export-stat {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 10px;
+        text-align: center;
+      }
+      .export-stat-value {
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--accent-light);
+      }
+      .export-stat-label {
+        font-size: 9px;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+
+      /* ===== TOAST ===== */
+      .toast-container {
+        position: fixed;
+        bottom: 16px;
+        right: 16px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .toast {
+        padding: 10px 16px;
+        border-radius: var(--radius-sm);
+        font-size: 12px;
+        font-weight: 600;
+        color: #fff;
+        transform: translateX(120%);
+        opacity: 0;
+        transition: all 0.3s ease;
+        max-width: 320px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      }
+      .toast.show {
+        transform: translateX(0);
+        opacity: 1;
+      }
+      .toast.error {
+        background: var(--error);
+      }
+      .toast.success {
+        background: var(--success);
+      }
+      .toast.info {
+        background: var(--blue);
+      }
+
+      /* ===== MODAL ===== */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 200;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s;
+      }
+      .modal-overlay.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .modal {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 24px;
+        max-width: 420px;
+        width: 90%;
+      }
+      .modal h3 {
+        font-size: 15px;
+        font-weight: 700;
+        color: var(--text-bright);
+        margin-bottom: 12px;
+      }
+      .modal p {
+        font-size: 12px;
+        color: var(--text-dim);
+        line-height: 1.6;
+        margin-bottom: 16px;
+      }
+
+      /* DAG Task Tracker */
+      .dag-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-size: 9px;
+        font-weight: 600;
+        border: 1px solid var(--border);
+        color: var(--text-muted);
+        transition: all 0.3s;
+      }
+      .dag-pill.running {
+        border-color: var(--accent);
+        color: var(--accent-light);
+        animation: dagPulse 1.5s infinite;
+      }
+      .dag-pill.done {
+        border-color: var(--success);
+        color: var(--success);
+        background: rgba(34, 197, 94, 0.08);
+      }
+      .dag-pill.error {
+        border-color: var(--error);
+        color: var(--error);
+        background: rgba(239, 68, 68, 0.08);
+      }
+      @keyframes dagPulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      /* Inline subtitle editor */
+      .sub-edit-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 300;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .sub-edit-modal {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 20px;
+        width: 380px;
+        max-width: 90%;
+      }
+      .sub-edit-modal h4 {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-bright);
+        margin-bottom: 12px;
+      }
+      .sub-edit-input {
+        width: 100%;
+        padding: 8px 10px;
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        color: var(--text);
+        font-size: 13px;
+        font-family: inherit;
+        margin-bottom: 8px;
+      }
+      .sub-edit-input:focus {
+        outline: none;
+        border-color: var(--accent);
+      }
+      .sub-edit-row {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .sub-edit-row label {
+        font-size: 10px;
+        color: var(--text-dim);
+        display: block;
+        margin-bottom: 2px;
+      }
+      .sub-edit-row input {
+        width: 100%;
+      }
+      .sub-edit-actions {
+        display: flex;
+        gap: 6px;
+        justify-content: flex-end;
+        margin-top: 12px;
+      }
+      .sub-edit-btn {
+        padding: 6px 14px;
+        border-radius: var(--radius-sm);
+        font-size: 11px;
+        font-weight: 600;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text);
+        cursor: pointer;
+      }
+      .sub-edit-btn.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      .sub-edit-btn.danger {
+        color: var(--error);
+        border-color: var(--error);
+      }
+      .sub-edit-btn:hover {
+        opacity: 0.85;
+      }
+
+      /* B-roll preview overlay on video */
+      .broll-preview-overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 10;
+        pointer-events: none;
+      }
+      .broll-preview-overlay video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.85;
+      }
+
+      /* Editable subtitle clip on timeline */
+      .t-clip.subtitle {
+        cursor: pointer;
+      }
+      .t-clip.subtitle:hover {
+        outline: 1px solid var(--accent);
+        z-index: 10;
+      }
+
+      /* Language badge */
+      .lang-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 2px 6px;
+        border-radius: 3px;
+        font-size: 9px;
+        font-weight: 600;
+        background: rgba(59, 130, 246, 0.1);
+        border: 1px solid rgba(59, 130, 246, 0.3);
+        color: var(--blue);
+      }
+
+      /* Utility */
+      .hidden {
+        display: none !important;
+      }
+      .fade-in {
+        animation: fadeIn 0.3s ease both;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- HEADER -->
+    <div class="header">
+      <div class="header-left">
+        <div class="logo">
+          <span class="logo-icon">&#9670;</span> Tu editor de video con IA
+        </div>
+        <div class="header-stage" id="stage-tabs">
+          <div class="stage-pill active" data-stage="upload">
+            <span class="stage-num">1</span>Subir
+          </div>
+          <div class="stage-pill" data-stage="analysis">
+            <span class="stage-num">2</span>Analizar
+          </div>
+          <div class="stage-pill" data-stage="editing">
+            <span class="stage-num">3</span>Editar
+          </div>
+          <div class="stage-pill" data-stage="export">
+            <span class="stage-num">4</span>Exportar
+          </div>
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="header-btn" id="shortcuts-btn" title="Atajos de teclado">
+          &#9000; Atajos
+        </button>
+        <button class="header-btn" id="settings-btn">&#9881; Ajustes</button>
+      </div>
+    </div>
+
+    <!-- MAIN 3-PANEL + TIMELINE -->
+    <div class="app-layout">
+      <!-- LEFT PANEL: Assets & Media -->
+      <div class="panel" id="left-panel">
+        <div class="panel-tabs">
+          <div class="panel-tab active" data-tab="media">Medios</div>
+          <div class="panel-tab" data-tab="broll">B-Roll</div>
+          <div class="panel-tab" data-tab="sfx">SFX</div>
+          <div class="panel-tab" data-tab="music">Musica</div>
+        </div>
+        <div class="panel-body" id="left-panel-body">
+          <!-- Media tab (default) -->
+          <div class="tab-content" data-tab="media">
+            <div class="upload-drop" id="upload-zone">
+              <span class="upload-drop-icon">&#128194;</span>
+              <div class="upload-drop-text">
+                Arrastra videos aqui o <b>haz clic</b>
+              </div>
+              <div class="upload-drop-hint">
+                MP4, MOV, AVI, MKV &mdash; multiples archivos
+              </div>
+              <input
+                type="file"
+                id="file-input"
+                accept=".mp4,.mov,.avi,.mkv"
+                multiple
+                hidden
+              />
+            </div>
+            <div class="asset-section" id="uploaded-files">
+              <div class="asset-section-title">&#128196; Archivos subidos</div>
+              <!-- Dynamically populated -->
+            </div>
+          </div>
+          <div class="tab-content hidden" data-tab="broll">
+            <div class="asset-section">
+              <div class="asset-section-title">&#127909; B-Roll sugerido</div>
+              <div
+                id="broll-list"
+                style="font-size: 11px; color: var(--text-muted); padding: 8px"
+              >
+                <span class="placeholder"
+                  >Los B-rolls se generan automaticamente despues del
+                  analisis.</span
+                >
+              </div>
+            </div>
+          </div>
+          <div class="tab-content hidden" data-tab="sfx">
+            <div class="asset-section">
+              <div class="asset-section-title">&#128264; Efectos de sonido</div>
+              <div
+                id="sfx-list"
+                style="font-size: 11px; color: var(--text-muted); padding: 8px"
+              >
+                <span class="placeholder"
+                  >Los SFX se agregan durante la edicion con IA.</span
+                >
+              </div>
+            </div>
+          </div>
+          <div class="tab-content hidden" data-tab="music">
+            <div class="asset-section">
+              <div class="asset-section-title">&#127925; Musica de fondo</div>
+              <div
+                id="music-list"
+                style="font-size: 11px; color: var(--text-muted); padding: 8px"
+              >
+                La musica se selecciona automaticamente segun el estilo.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CENTER: Video Preview -->
+      <div class="preview-container" id="preview-container">
+        <video class="preview-video" id="preview-video"></video>
+        <div
+          class="broll-preview-overlay"
+          id="broll-overlay"
+          style="display: none"
+        >
+          <video id="broll-preview-video" muted></video>
+        </div>
+        <div class="preview-subtitle" id="preview-subtitle"></div>
+        <div class="preview-overlay" id="preview-overlay">
+          <div class="preview-overlay-icon">&#127916;</div>
+          <div class="preview-overlay-text">Sube un video para comenzar</div>
+        </div>
+        <div
+          class="preview-controls"
+          id="preview-controls"
+          style="display: none"
+        >
+          <input
+            type="range"
+            class="preview-seekbar"
+            id="seekbar"
+            min="0"
+            max="100"
+            step="0.1"
+            value="0"
+          />
+          <div class="preview-bar">
+            <div class="preview-bar-left">
+              <button class="ctrl-btn" id="play-btn" title="Play/Pause (Space)">
+                &#9654;
+              </button>
+              <button class="ctrl-btn" id="skip-back" title="Retroceder 5s">
+                &#9194;
+              </button>
+              <button class="ctrl-btn" id="skip-fwd" title="Adelantar 5s">
+                &#9193;
+              </button>
+              <span class="time-display" id="time-display">0:00 / 0:00</span>
+            </div>
+            <div class="preview-bar-right">
+              <button class="ctrl-btn" id="vol-btn" title="Volumen">
+                &#128266;
+              </button>
+              <input
+                type="range"
+                class="volume-slider"
+                id="volume-slider"
+                min="0"
+                max="1"
+                step="0.05"
+                value="1"
+              />
+              <button
+                class="ctrl-btn"
+                id="fullscreen-btn"
+                title="Pantalla completa"
+              >
+                &#9974;
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL: Properties & AI Controls -->
+      <div class="panel panel-right" id="right-panel">
+        <div class="panel-header">
+          <span class="panel-title" id="right-panel-title">Controles IA</span>
+        </div>
+        <div class="panel-body" id="right-panel-body">
+          <!-- STAGE: Upload -->
+          <div class="stage-view" data-stage="upload" id="stage-upload">
+            <div class="right-section">
+              <div class="right-section-title">Archivos</div>
+              <p
+                style="
+                  font-size: 11px;
+                  color: var(--text-dim);
+                  line-height: 1.5;
+                "
+              >
+                Arrastra uno o mas videos al panel izquierdo para comenzar.
+                Puedes combinar multiples clips en un solo proyecto.
+              </p>
+              <button
+                class="ai-action-btn"
+                id="btn-analyze"
+                style="margin-top: 16px"
+                disabled
+              >
+                &#128269; Combinar y Analizar
+              </button>
+            </div>
+          </div>
+
+          <!-- STAGE: Analysis -->
+          <div
+            class="stage-view hidden"
+            data-stage="analysis"
+            id="stage-analysis"
+          >
+            <div class="right-section">
+              <div class="right-section-title">Analisis IA</div>
+              <div id="analysis-progress" class="hidden">
+                <div class="progress-message" id="analysis-message">
+                  Analizando con Gemini...
+                </div>
+                <div class="progress-overall" style="margin-top: 8px">
+                  <div class="progress-bar-bg">
+                    <div class="progress-bar-fill" id="analysis-fill"></div>
+                  </div>
+                  <div class="progress-pct" id="analysis-pct">0%</div>
+                </div>
+                <!-- DAG Task Tracker -->
+                <div id="dag-tracker" style="margin-top: 10px; font-size: 10px">
+                  <div
+                    style="
+                      font-weight: 700;
+                      color: var(--text-dim);
+                      margin-bottom: 4px;
+                    "
+                  >
+                    PIPELINE DAG
+                  </div>
+                  <div
+                    id="dag-tasks"
+                    style="display: flex; flex-wrap: wrap; gap: 3px"
+                  ></div>
+                </div>
+              </div>
+              <div id="analysis-results" class="hidden">
+                <div
+                  style="
+                    font-size: 11px;
+                    color: var(--text);
+                    margin-bottom: 8px;
+                  "
+                >
+                  <b>Detecciones:</b>
+                </div>
+                <div
+                  id="analysis-summary"
+                  style="
+                    font-size: 11px;
+                    color: var(--text-dim);
+                    line-height: 1.6;
+                  "
+                ></div>
+                <div
+                  class="analysis-legend"
+                  style="margin-top: 10px; flex-wrap: wrap"
+                >
+                  <div class="legend-item">
+                    <div
+                      class="legend-dot"
+                      style="background: var(--green)"
+                    ></div>
+                    Mantener
+                  </div>
+                  <div class="legend-item">
+                    <div
+                      class="legend-dot"
+                      style="background: var(--red)"
+                    ></div>
+                    Silencio
+                  </div>
+                  <div class="legend-item">
+                    <div
+                      class="legend-dot"
+                      style="background: var(--orange)"
+                    ></div>
+                    Muletillas
+                  </div>
+                  <div class="legend-item">
+                    <div
+                      class="legend-dot"
+                      style="background: var(--blue)"
+                    ></div>
+                    Escenas
+                  </div>
+                </div>
+                <div style="margin-top: 10px; display: flex; gap: 6px">
+                  <button
+                    class="header-btn"
+                    id="btn-correct-subs"
+                    title="Corregir ortografia de subtitulos"
+                  >
+                    &#9998; Corregir ortografia
+                  </button>
+                  <span
+                    class="lang-badge"
+                    id="lang-badge"
+                    style="display: none"
+                  ></span>
+                </div>
+                <p
+                  style="
+                    font-size: 10px;
+                    color: var(--text-muted);
+                    margin-top: 10px;
+                  "
+                >
+                  Haz clic en los segmentos del timeline para marcar/desmarcar
+                  cortes.
+                </p>
+                <button
+                  class="ai-action-btn"
+                  id="btn-apply-cuts"
+                  style="margin-top: 12px"
+                >
+                  &#9986; Aplicar cortes
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- STAGE: Editing -->
+          <div
+            class="stage-view hidden"
+            data-stage="editing"
+            id="stage-editing"
+          >
+            <!-- Sub-stage A: Configure (prompt + presets) -->
+            <div id="edit-configure">
+              <div class="right-section">
+                <div class="right-section-title">Instrucciones</div>
+                <textarea
+                  class="ai-textarea"
+                  id="instructions"
+                  placeholder="Ej: Hazlo dopaminico, cortes rapidos, estilo Hormozi..."
+                ></textarea>
+              </div>
+              <div class="right-section">
+                <div class="right-section-title">Presets</div>
+                <div class="presets-grid" id="presets">
+                  <button
+                    class="preset-chip"
+                    data-text="Estilo dopaminico con cortes rapidos, transiciones dinamicas y efectos de zoom"
+                  >
+                    &#128293; Dopaminico
+                  </button>
+                  <button
+                    class="preset-chip"
+                    data-text="Narrativa storytelling con arco dramatico, musica emotiva y transiciones suaves"
+                  >
+                    &#128214; Storytelling
+                  </button>
+                  <button
+                    class="preset-chip"
+                    data-text="Formato podcast con pantalla dividida, subtitulos y cortes de reaccion"
+                  >
+                    &#127897; Podcast
+                  </button>
+                  <button
+                    class="preset-chip"
+                    data-text="Tutorial claro con zoom en pantalla, marcadores de pasos y transiciones limpias"
+                  >
+                    &#127891; Tutorial
+                  </button>
+                  <button
+                    class="preset-chip"
+                    data-text="Edicion meme con efectos de sonido, zooms exagerados y transiciones bruscas"
+                  >
+                    &#128514; Meme Edit
+                  </button>
+                  <button
+                    class="preset-chip"
+                    data-text="Resumir a 60 segundos manteniendo los puntos clave con ritmo rapido"
+                  >
+                    &#9889; Resumen 60s
+                  </button>
+                </div>
+              </div>
+              <button
+                class="ai-action-btn"
+                id="btn-interpret"
+                style="
+                  background: linear-gradient(
+                    135deg,
+                    var(--accent),
+                    var(--blue)
+                  );
+                  margin-top: 8px;
+                "
+              >
+                &#129302; Interpretar con IA
+              </button>
+              <div
+                id="interpret-spinner"
+                class="hidden"
+                style="
+                  text-align: center;
+                  padding: 12px;
+                  color: var(--text-dim);
+                  font-size: 12px;
+                "
+              >
+                <span
+                  class="btn-spinner"
+                  style="display: inline-block; margin-right: 6px"
+                ></span>
+                Interpretando instrucciones...
+              </div>
+            </div>
+
+            <!-- Sub-stage B: Review (AI plan + editable toggles) -->
+            <div id="edit-review" class="hidden">
+              <div class="right-section" id="ai-explanation-section">
+                <div class="right-section-title">Plan de la IA</div>
+                <div
+                  id="ai-explanation"
+                  style="
+                    font-size: 12px;
+                    color: var(--text);
+                    padding: 8px;
+                    background: var(--panel-hover);
+                    border-radius: var(--radius);
+                    line-height: 1.5;
+                  "
+                ></div>
+              </div>
+              <div class="right-section">
+                <div class="right-section-title">Estilo de Subtitulos</div>
+                <div class="sub-styles" id="subtitle-styles">
+                  <div class="sub-style active" data-style="hormozi">
+                    <div class="sub-style-preview">PALABRA</div>
+                    <div class="sub-style-name">Hormozi</div>
+                  </div>
+                  <div class="sub-style" data-style="beast">
+                    <div class="sub-style-preview">IMPACT</div>
+                    <div class="sub-style-name">Beast</div>
+                  </div>
+                  <div class="sub-style" data-style="minimal">
+                    <div class="sub-style-preview">sutil</div>
+                    <div class="sub-style-name">Minimal</div>
+                  </div>
+                  <div class="sub-style" data-style="karaoke">
+                    <div class="sub-style-preview">
+                      Cada <span>palabra</span>
+                    </div>
+                    <div class="sub-style-name">Karaoke</div>
+                  </div>
+                  <div class="sub-style" data-style="bouncy">
+                    <div class="sub-style-preview">Rebote</div>
+                    <div class="sub-style-name">Bouncy</div>
+                  </div>
+                </div>
+              </div>
+              <div class="right-section">
+                <div class="right-section-title">Opciones</div>
+                <div class="toggle-row">
+                  <span class="toggle-label">Subtitulos</span>
+                  <div class="toggle active" data-option="subtitles"></div>
+                </div>
+                <div class="toggle-row">
+                  <span class="toggle-label">B-roll automatico</span>
+                  <div class="toggle active" data-option="broll"></div>
+                </div>
+                <div class="toggle-row">
+                  <span class="toggle-label">Efectos de sonido</span>
+                  <div class="toggle" data-option="sfx"></div>
+                </div>
+                <div class="toggle-row">
+                  <span class="toggle-label">Formato vertical</span>
+                  <div class="toggle" data-option="vertical"></div>
+                </div>
+                <div class="toggle-row">
+                  <span class="toggle-label">Eliminar silencios</span>
+                  <div
+                    class="toggle active"
+                    data-option="remove_silences"
+                  ></div>
+                </div>
+                <div class="toggle-row">
+                  <span class="toggle-label">Eliminar muletillas</span>
+                  <div class="toggle active" data-option="remove_fillers"></div>
+                </div>
+                <div class="slider-row">
+                  <label>Intervalo cortes</label>
+                  <input
+                    type="range"
+                    id="cut-slider"
+                    min="2"
+                    max="5"
+                    step="0.5"
+                    value="3"
+                  />
+                  <span class="slider-val" id="cut-val">3s</span>
+                </div>
+              </div>
+              <div style="display: flex; gap: 8px; margin-top: 8px">
+                <button
+                  class="ai-action-btn"
+                  id="btn-back-configure"
+                  style="
+                    flex: 0 0 auto;
+                    background: var(--border);
+                    padding: 8px 16px;
+                  "
+                >
+                  &#8592; Volver
+                </button>
+                <button class="ai-action-btn" id="btn-edit" style="flex: 1">
+                  &#9889; EXPORTAR VIDEO
+                </button>
+              </div>
+            </div>
+
+            <!-- Progress during editing/export -->
+            <div id="edit-progress" class="hidden" style="margin-top: 12px">
+              <div class="progress-info" id="edit-steps"></div>
+              <div class="progress-overall" style="margin-top: 8px">
+                <div class="progress-bar-bg">
+                  <div class="progress-bar-fill" id="edit-fill"></div>
+                </div>
+                <div class="progress-pct" id="edit-pct">0%</div>
+              </div>
+              <div class="progress-message" id="edit-message"></div>
+            </div>
+          </div>
+
+          <!-- STAGE: Export -->
+          <div class="stage-view hidden" data-stage="export" id="stage-export">
+            <div class="right-section">
+              <div class="right-section-title">Resultado</div>
+              <div class="export-stats" id="export-stats">
+                <div class="export-stat">
+                  <div class="export-stat-value" id="stat-orig-duration">
+                    --
+                  </div>
+                  <div class="export-stat-label">Duracion original</div>
+                </div>
+                <div class="export-stat">
+                  <div class="export-stat-value" id="stat-final-duration">
+                    --
+                  </div>
+                  <div class="export-stat-label">Duracion final</div>
+                </div>
+                <div class="export-stat">
+                  <div class="export-stat-value" id="stat-cuts">--</div>
+                  <div class="export-stat-label">Cortes realizados</div>
+                </div>
+                <div class="export-stat">
+                  <div class="export-stat-value" id="stat-brolls">--</div>
+                  <div class="export-stat-label">B-rolls</div>
+                </div>
+              </div>
+            </div>
+            <button
+              class="ai-action-btn"
+              id="btn-download"
+              style="margin-top: 12px"
+            >
+              &#11015; Descargar Video
+            </button>
+            <button class="ai-secondary-btn" id="btn-redo">
+              &#128260; Editar de nuevo
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIMELINE -->
+      <div class="timeline" id="timeline">
+        <div class="timeline-toolbar">
+          <button
+            class="timeline-toolbar-btn"
+            id="tl-zoom-fit"
+            title="Ajustar al timeline"
+          >
+            Ajustar
+          </button>
+          <button
+            class="timeline-toolbar-btn"
+            id="tl-snap"
+            title="Snap a clips"
+          >
+            Snap
+          </button>
+          <div
+            class="analysis-legend"
+            id="timeline-legend"
+            style="display: none"
+          >
+            <div class="legend-item">
+              <div class="legend-dot" style="background: var(--blue)"></div>
+              Escenas
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background: var(--red)"></div>
+              Silencios
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background: var(--orange)"></div>
+              Muletillas
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background: var(--green)"></div>
+              Momentos clave
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background: var(--cyan)"></div>
+              B-roll
+            </div>
+          </div>
+          <div class="timeline-zoom">
+            <label>Zoom</label>
+            <input
+              type="range"
+              id="tl-zoom"
+              min="0.5"
+              max="5"
+              step="0.1"
+              value="1"
+              style="width: 80px; height: 3px"
+            />
+          </div>
+          <div class="timeline-time-indicator" id="tl-time">0:00</div>
+        </div>
+        <div class="timeline-body" id="timeline-body">
+          <div class="timeline-ruler" id="timeline-ruler"></div>
+          <div class="timeline-tracks" id="timeline-tracks">
+            <div class="playhead" id="playhead"></div>
+            <div class="timeline-track" data-track="video">
+              <div class="track-label">&#127909; Video</div>
+              <div class="track-content" id="track-video"></div>
+            </div>
+            <div class="timeline-track" data-track="audio">
+              <div class="track-label">&#127911; Audio</div>
+              <div class="track-content" id="track-audio"></div>
+            </div>
+            <div class="timeline-track" data-track="subtitles">
+              <div class="track-label">&#128172; Subs</div>
+              <div class="track-content" id="track-subtitles"></div>
+            </div>
+            <div class="timeline-track" data-track="broll">
+              <div class="track-label">&#127916; B-roll</div>
+              <div class="track-content" id="track-broll"></div>
+            </div>
+            <div class="timeline-track" data-track="sfx">
+              <div class="track-label">&#128264; SFX</div>
+              <div class="track-content" id="track-sfx"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- Settings modal -->
+    <div class="modal-overlay" id="settings-modal">
+      <div class="modal">
+        <h3>&#9881; Ajustes</h3>
+        <p>
+          Configuracion del editor. Las opciones avanzadas estaran disponibles
+          pronto.
+        </p>
+        <div class="toggle-row">
+          <span class="toggle-label">Auto-preview</span>
+          <div class="toggle active" data-option="auto_preview"></div>
+        </div>
+        <div class="toggle-row">
+          <span class="toggle-label">Sonido de notificaciones</span>
+          <div class="toggle" data-option="notif_sound"></div>
+        </div>
+        <button
+          class="ai-secondary-btn"
+          id="close-settings"
+          style="margin-top: 16px"
+        >
+          Cerrar
+        </button>
+      </div>
+    </div>
+
+    <!-- Shortcuts modal -->
+    <div class="modal-overlay" id="shortcuts-modal">
+      <div class="modal">
+        <h3>&#9000; Atajos de teclado</h3>
+        <div style="font-size: 12px; color: var(--text-dim); line-height: 2">
+          <b style="color: var(--text)">Espacio</b> - Play / Pausa<br />
+          <b style="color: var(--text)">&#8592; / &#8594;</b> - Retroceder /
+          Adelantar 5s<br />
+          <b style="color: var(--text)">J / K / L</b> - Retroceder / Pausa /
+          Adelantar<br />
+          <b style="color: var(--text)">M</b> - Silenciar<br />
+          <b style="color: var(--text)">F</b> - Pantalla completa<br />
+        </div>
+        <button
+          class="ai-secondary-btn"
+          id="close-shortcuts"
+          style="margin-top: 16px"
+        >
+          Cerrar
+        </button>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        /* ========== DOM REFS ========== */
+        const $ = (s) => document.querySelector(s);
+        const $$ = (s) => document.querySelectorAll(s);
+
+        const API = window.location.origin;
+        const ALLOWED = ["mp4", "mov", "avi", "mkv"];
+        const EDIT_STEPS = [
+          {
+            key: "analyzing",
+            icon: "&#128269;",
+            label: "Analizando video",
+            engine: "Gemini",
+          },
+          {
+            key: "cutting",
+            icon: "&#9986;",
+            label: "Cortando silencios",
+            engine: "FFmpeg",
+          },
+          {
+            key: "generating",
+            icon: "&#127912;",
+            label: "Generando assets",
+            engine: "B-roll, SFX",
+          },
+          {
+            key: "editing",
+            icon: "&#127916;",
+            label: "Editando video",
+            engine: "FFmpeg",
+          },
+          {
+            key: "exporting",
+            icon: "&#128230;",
+            label: "Exportando",
+            engine: "",
+          },
+        ];
+
+        /* State */
+        let currentStage = "upload";
+        let uploadedFiles = []; // {id, file, fileId, name, size, duration, thumbnail, progress}
+        let analysisData = null; // {scenes, silences, fillers, keyMoments}
+        let timelineData = null;
+        let jobId = null;
+        let prepareJobId = null;
+        let ws = null;
+        let pollTimer = null;
+        let totalDuration = 0;
+        let timelineZoom = 1;
+        let isPlaying = false;
+
+        const video = $("#preview-video");
+
+        /* ========== UTILITIES ========== */
+        function fmtSize(b) {
+          if (b < 1024) return b + " B";
+          if (b < 1048576) return (b / 1024).toFixed(1) + " KB";
+          if (b < 1073741824) return (b / 1048576).toFixed(1) + " MB";
+          return (b / 1073741824).toFixed(2) + " GB";
+        }
+        function fmtTime(s) {
+          if (!s || isNaN(s)) return "0:00";
+          const m = Math.floor(s / 60),
+            sec = Math.floor(s % 60);
+          return m + ":" + String(sec).padStart(2, "0");
+        }
+        function fmtTimeFull(s) {
+          if (!s || isNaN(s)) return "0:00:00";
+          const h = Math.floor(s / 3600),
+            m = Math.floor((s % 3600) / 60),
+            sec = Math.floor(s % 60);
+          if (h > 0)
+            return (
+              h +
+              ":" +
+              String(m).padStart(2, "0") +
+              ":" +
+              String(sec).padStart(2, "0")
+            );
+          return m + ":" + String(sec).padStart(2, "0");
+        }
+
+        function showToast(msg, type = "error", ms = 3500) {
+          const t = document.createElement("div");
+          t.className = "toast " + type;
+          t.textContent = msg;
+          $("#toast-container").appendChild(t);
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => t.classList.add("show"));
+          });
+          setTimeout(() => {
+            t.classList.remove("show");
+            setTimeout(() => t.remove(), 300);
+          }, ms);
+        }
+
+        /* ========== STAGE MANAGEMENT ========== */
+        function setStage(stage) {
+          currentStage = stage;
+          // Update header pills
+          $$(".stage-pill").forEach((p) => {
+            p.classList.remove("active");
+            if (p.dataset.stage === stage) p.classList.add("active");
+          });
+          // Mark completed stages
+          const stages = ["upload", "analysis", "editing", "export"];
+          const idx = stages.indexOf(stage);
+          stages.forEach((s, i) => {
+            const pill = $(`.stage-pill[data-stage="${s}"]`);
+            if (i < idx) pill.classList.add("completed");
+            else pill.classList.remove("completed");
+          });
+          // Show/hide stage views in right panel
+          $$(".stage-view").forEach((v) => {
+            v.classList.toggle("hidden", v.dataset.stage !== stage);
+          });
+          // Update right panel title
+          const titles = {
+            upload: "Subir Videos",
+            analysis: "Analisis IA",
+            editing: "Controles IA",
+            export: "Exportar",
+          };
+          $("#right-panel-title").textContent = titles[stage] || "Controles IA";
+        }
+
+        $$(".stage-pill").forEach((pill) => {
+          pill.addEventListener("click", () => {
+            // Only allow navigating to completed or current stages
+            const stages = ["upload", "analysis", "editing", "export"];
+            const clickIdx = stages.indexOf(pill.dataset.stage);
+            const currentIdx = stages.indexOf(currentStage);
+            if (clickIdx <= currentIdx) setStage(pill.dataset.stage);
+          });
+        });
+
+        /* ========== LEFT PANEL TABS ========== */
+        $$("#left-panel .panel-tab").forEach((tab) => {
+          tab.addEventListener("click", () => {
+            $$("#left-panel .panel-tab").forEach((t) =>
+              t.classList.remove("active"),
+            );
+            tab.classList.add("active");
+            $$("#left-panel-body .tab-content").forEach((c) =>
+              c.classList.toggle("hidden", c.dataset.tab !== tab.dataset.tab),
+            );
+          });
+        });
+
+        /* ========== FILE UPLOAD ========== */
+        const uploadZone = $("#upload-zone");
+        const fileInput = $("#file-input");
+
+        uploadZone.addEventListener("click", () => fileInput.click());
+        uploadZone.addEventListener("dragover", (e) => {
+          e.preventDefault();
+          uploadZone.classList.add("dragover");
+        });
+        uploadZone.addEventListener("dragleave", () =>
+          uploadZone.classList.remove("dragover"),
+        );
+        uploadZone.addEventListener("drop", (e) => {
+          e.preventDefault();
+          uploadZone.classList.remove("dragover");
+          if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files);
+        });
+        fileInput.addEventListener("change", () => {
+          if (fileInput.files.length) handleFiles(fileInput.files);
+          fileInput.value = "";
+        });
+
+        function handleFiles(files) {
+          for (const file of files) {
+            const ext = file.name.split(".").pop().toLowerCase();
+            if (!ALLOWED.includes(ext)) {
+              showToast("Formato no soportado: " + file.name);
+              continue;
+            }
+            const entry = {
+              id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+              file,
+              fileId: null,
+              name: file.name,
+              size: file.size,
+              duration: 0,
+              thumbnail: null,
+              progress: 0,
+              uploading: true,
+            };
+            uploadedFiles.push(entry);
+            renderUploadedFiles();
+            uploadSingleFile(entry);
+            // Generate thumbnail and get duration
+            generateThumb(entry);
+          }
+        }
+
+        function generateThumb(entry) {
+          const url = URL.createObjectURL(entry.file);
+          const v = document.createElement("video");
+          v.preload = "metadata";
+          v.src = url;
+          v.addEventListener("loadedmetadata", () => {
+            entry.duration = v.duration;
+            v.currentTime = Math.min(1, v.duration * 0.1);
+          });
+          v.addEventListener("seeked", () => {
+            const canvas = document.createElement("canvas");
+            canvas.width = 120;
+            canvas.height = 68;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+            entry.thumbnail = canvas.toDataURL("image/jpeg", 0.6);
+            URL.revokeObjectURL(url);
+            renderUploadedFiles();
+            updateAnalyzeButton();
+          });
+        }
+
+        async function uploadSingleFile(entry) {
+          const form = new FormData();
+          form.append("file", entry.file);
+          try {
+            const xhr = new XMLHttpRequest();
+            xhr.open("POST", API + "/upload");
+            xhr.upload.addEventListener("progress", (e) => {
+              if (e.lengthComputable) {
+                entry.progress = Math.round((e.loaded / e.total) * 100);
+                renderUploadedFiles();
+              }
+            });
+            xhr.addEventListener("load", () => {
+              entry.uploading = false;
+              if (xhr.status >= 200 && xhr.status < 300) {
+                const data = JSON.parse(xhr.responseText);
+                entry.fileId = data.file_id || null;
+                entry.progress = 100;
+                showToast(entry.name + " subido", "success", 2000);
+              } else {
+                showToast("Error subiendo " + entry.name);
+                entry.progress = -1;
+              }
+              renderUploadedFiles();
+              updateAnalyzeButton();
+            });
+            xhr.addEventListener("error", () => {
+              entry.uploading = false;
+              entry.progress = -1;
+              showToast("Error de conexion al subir " + entry.name);
+              renderUploadedFiles();
+            });
+            xhr.send(form);
+          } catch (err) {
+            entry.uploading = false;
+            entry.progress = -1;
+            showToast("Error: " + err.message);
+            renderUploadedFiles();
+          }
+        }
+
+        function renderUploadedFiles() {
+          const container = $("#uploaded-files");
+          let html =
+            '<div class="asset-section-title">&#128196; Archivos subidos</div>';
+          uploadedFiles.forEach((f) => {
+            html += `<div class="asset-item ${f === selectedFile ? "active" : ""}" data-id="${f.id}">
+        <div class="asset-thumb">
+          ${f.thumbnail ? `<img src="${f.thumbnail}">` : "&#127916;"}
+          ${f.duration ? `<span class="duration-badge">${fmtTime(f.duration)}</span>` : ""}
+        </div>
+        <div class="asset-info">
+          <div class="asset-name">${f.name}</div>
+          <div class="asset-meta">${fmtSize(f.size)}${f.duration ? " &middot; " + fmtTimeFull(f.duration) : ""}</div>
+          ${f.uploading ? `<div class="upload-item-progress"><div class="upload-item-progress-fill" style="width:${f.progress}%"></div></div>` : ""}
+          ${f.progress === -1 ? '<div class="asset-meta" style="color:var(--error)">Error</div>' : ""}
+        </div>
+      </div>`;
+          });
+          container.innerHTML = html;
+          // Click to select & preview
+          container.querySelectorAll(".asset-item").forEach((item) => {
+            item.addEventListener("click", () => {
+              const f = uploadedFiles.find((x) => x.id === item.dataset.id);
+              if (f) selectFile(f);
+            });
+          });
+        }
+
+        let selectedFile = null;
+        function selectFile(f) {
+          selectedFile = f;
+          renderUploadedFiles();
+          if (f.file) {
+            const url = URL.createObjectURL(f.file);
+            video.src = url;
+            video.load();
+            $("#preview-overlay").classList.add("hidden");
+            $("#preview-controls").style.display = "";
+          }
+        }
+
+        function updateAnalyzeButton() {
+          const ready = uploadedFiles.filter((f) => f.fileId && !f.uploading);
+          $("#btn-analyze").disabled = ready.length === 0;
+        }
+
+        /* ========== VIDEO PLAYER CONTROLS ========== */
+        const seekbar = $("#seekbar");
+        const playBtn = $("#play-btn");
+        const timeDisplay = $("#time-display");
+        const volumeSlider = $("#volume-slider");
+
+        playBtn.addEventListener("click", togglePlay);
+        function togglePlay() {
+          if (!video.src) return;
+          if (video.paused) {
+            video.play();
+            isPlaying = true;
+            playBtn.innerHTML = "&#9646;&#9646;";
+          } else {
+            video.pause();
+            isPlaying = false;
+            playBtn.innerHTML = "&#9654;";
+          }
+        }
+
+        video.addEventListener("timeupdate", () => {
+          if (!video.duration) return;
+          const pct = (video.currentTime / video.duration) * 100;
+          seekbar.value = pct;
+          timeDisplay.textContent =
+            fmtTimeFull(video.currentTime) +
+            " / " +
+            fmtTimeFull(video.duration);
+          updatePlayhead(video.currentTime);
+          $("#tl-time").textContent = fmtTimeFull(video.currentTime);
+        });
+        video.addEventListener("ended", () => {
+          isPlaying = false;
+          playBtn.innerHTML = "&#9654;";
+        });
+        video.addEventListener("loadedmetadata", () => {
+          totalDuration = video.duration;
+          timeDisplay.textContent = "0:00 / " + fmtTimeFull(video.duration);
+          renderTimeline();
+        });
+
+        seekbar.addEventListener("input", () => {
+          if (!video.duration) return;
+          video.currentTime = (seekbar.value / 100) * video.duration;
+        });
+
+        $("#skip-back").addEventListener("click", () => {
+          if (video.src) video.currentTime = Math.max(0, video.currentTime - 5);
+        });
+        $("#skip-fwd").addEventListener("click", () => {
+          if (video.src)
+            video.currentTime = Math.min(
+              video.duration || 0,
+              video.currentTime + 5,
+            );
+        });
+
+        volumeSlider.addEventListener("input", () => {
+          video.volume = parseFloat(volumeSlider.value);
+        });
+        $("#vol-btn").addEventListener("click", () => {
+          video.muted = !video.muted;
+          $("#vol-btn").innerHTML = video.muted ? "&#128263;" : "&#128266;";
+        });
+        $("#fullscreen-btn").addEventListener("click", () => {
+          const c = $("#preview-container");
+          if (document.fullscreenElement) document.exitFullscreen();
+          else c.requestFullscreen && c.requestFullscreen();
+        });
+
+        /* Keyboard shortcuts */
+        document.addEventListener("keydown", (e) => {
+          if (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")
+            return;
+          switch (e.code) {
+            case "Space":
+              e.preventDefault();
+              togglePlay();
+              break;
+            case "ArrowLeft":
+              e.preventDefault();
+              if (video.src)
+                video.currentTime = Math.max(0, video.currentTime - 5);
+              break;
+            case "ArrowRight":
+              e.preventDefault();
+              if (video.src)
+                video.currentTime = Math.min(
+                  video.duration || 0,
+                  video.currentTime + 5,
+                );
+              break;
+            case "KeyJ":
+              if (video.src)
+                video.currentTime = Math.max(0, video.currentTime - 10);
+              break;
+            case "KeyK":
+              togglePlay();
+              break;
+            case "KeyL":
+              if (video.src)
+                video.currentTime = Math.min(
+                  video.duration || 0,
+                  video.currentTime + 10,
+                );
+              break;
+            case "KeyM":
+              video.muted = !video.muted;
+              $("#vol-btn").innerHTML = video.muted ? "&#128263;" : "&#128266;";
+              break;
+            case "KeyF":
+              $("#fullscreen-btn").click();
+              break;
+          }
+        });
+
+        /* ========== TOGGLES ========== */
+        document.addEventListener("click", (e) => {
+          if (e.target.classList.contains("toggle")) {
+            e.target.classList.toggle("active");
+          }
+        });
+
+        /* ========== CUT SLIDER ========== */
+        const cutSlider = $("#cut-slider");
+        const cutVal = $("#cut-val");
+        cutSlider.addEventListener(
+          "input",
+          () => (cutVal.textContent = cutSlider.value + "s"),
+        );
+
+        /* ========== PRESETS ========== */
+        $$(".preset-chip").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const txt = btn.dataset.text;
+            const ta = $("#instructions");
+            if (ta.value && !ta.value.endsWith("\n") && !ta.value.endsWith(" "))
+              ta.value += ". ";
+            ta.value += txt;
+            // Visual feedback
+            btn.classList.add("active");
+            setTimeout(() => btn.classList.remove("active"), 1500);
+          });
+        });
+
+        /* ========== SUBTITLE STYLE SELECTOR ========== */
+        $$(".sub-style").forEach((ss) => {
+          ss.addEventListener("click", () => {
+            $$(".sub-style").forEach((s) => s.classList.remove("active"));
+            ss.classList.add("active");
+          });
+        });
+
+        /* ========== SETTINGS / SHORTCUTS MODALS ========== */
+        $("#settings-btn").addEventListener("click", () =>
+          $("#settings-modal").classList.add("show"),
+        );
+        $("#close-settings").addEventListener("click", () =>
+          $("#settings-modal").classList.remove("show"),
+        );
+        $("#shortcuts-btn").addEventListener("click", () =>
+          $("#shortcuts-modal").classList.add("show"),
+        );
+        $("#close-shortcuts").addEventListener("click", () =>
+          $("#shortcuts-modal").classList.remove("show"),
+        );
+        $$(".modal-overlay").forEach((m) => {
+          m.addEventListener("click", (e) => {
+            if (e.target === m) m.classList.remove("show");
+          });
+        });
+
+        /* ========== TIMELINE ========== */
+        const timelineBody = $("#timeline-body");
+        const tlZoom = $("#tl-zoom");
+        tlZoom.addEventListener("input", () => {
+          timelineZoom = parseFloat(tlZoom.value);
+          renderTimeline();
+        });
+        $("#tl-zoom-fit").addEventListener("click", () => {
+          timelineZoom = 1;
+          tlZoom.value = 1;
+          renderTimeline();
+        });
+
+        function pxPerSecond() {
+          const bodyW = timelineBody.clientWidth - 80; // subtract label width
+          if (!totalDuration) return 2;
+          return Math.max(2, (bodyW / totalDuration) * timelineZoom);
+        }
+
+        function renderTimeline() {
+          if (!totalDuration) return;
+          const pps = pxPerSecond();
+          const totalW = Math.max(
+            totalDuration * pps,
+            timelineBody.clientWidth - 80,
+          );
+
+          // Ruler
+          renderRuler(totalW, pps);
+
+          // Set track widths
+          $$(".track-content").forEach(
+            (tc) => (tc.style.width = totalW + "px"),
+          );
+
+          // Clear tracks
+          $$(".track-content").forEach((tc) => (tc.innerHTML = ""));
+
+          // Render based on what data we have
+          renderVideoTrack(totalW, pps);
+          renderAudioTrack(totalW, pps);
+
+          if (analysisData) {
+            renderAnalysisOverlay(pps);
+          }
+          if (timelineData) {
+            renderEditTracks(pps);
+          }
+        }
+
+        function renderRuler(totalW, pps) {
+          const ruler = $("#timeline-ruler");
+          ruler.style.width = totalW + 80 + "px";
+          ruler.innerHTML = "";
+          // Tick interval: try to get ~every 50-100px
+          let interval = 1;
+          if (pps < 5) interval = 30;
+          else if (pps < 10) interval = 15;
+          else if (pps < 30) interval = 5;
+          else if (pps < 80) interval = 2;
+          else interval = 1;
+
+          for (let t = 0; t <= totalDuration; t += interval) {
+            const x = 80 + t * pps;
+            const mark = document.createElement("div");
+            mark.className = "ruler-mark";
+            mark.style.left = x + "px";
+            mark.textContent = fmtTime(t);
+            ruler.appendChild(mark);
+            const tick = document.createElement("div");
+            tick.className = "ruler-tick";
+            tick.style.left = x + "px";
+            ruler.appendChild(tick);
+          }
+        }
+
+        function renderVideoTrack(totalW, pps) {
+          const track = $("#track-video");
+          if (!analysisData) {
+            // Single block for entire video
+            const clip = document.createElement("div");
+            clip.className = "t-clip video";
+            clip.style.left = "0";
+            clip.style.width = totalW + "px";
+            clip.innerHTML =
+              '<span class="t-clip-label">' +
+              (selectedFile ? selectedFile.name : "Video") +
+              "</span>";
+            track.appendChild(clip);
+          } else {
+            // Render scenes
+            (analysisData.scenes || []).forEach((scene, i) => {
+              const clip = document.createElement("div");
+              const isRemoved = scene.removed;
+              clip.className = "t-clip " + (isRemoved ? "silence" : "keep");
+              clip.style.left = scene.start * pps + "px";
+              clip.style.width =
+                Math.max(4, (scene.end - scene.start) * pps) + "px";
+              clip.innerHTML =
+                '<span class="t-clip-label">S' + (i + 1) + "</span>";
+              clip.title =
+                fmtTime(scene.start) +
+                " - " +
+                fmtTime(scene.end) +
+                (isRemoved ? " (cortar)" : " (mantener)");
+              clip.addEventListener("click", () => {
+                scene.removed = !scene.removed;
+                renderTimeline();
+              });
+              track.appendChild(clip);
+            });
+
+            // Silences overlay
+            (analysisData.silences || []).forEach((s) => {
+              const clip = document.createElement("div");
+              clip.className = "t-clip silence";
+              clip.style.left = s.start * pps + "px";
+              clip.style.width = Math.max(2, (s.end - s.start) * pps) + "px";
+              clip.title =
+                "Silencio: " + fmtTime(s.start) + " - " + fmtTime(s.end);
+              track.appendChild(clip);
+            });
+
+            // Fillers overlay
+            (analysisData.fillers || []).forEach((f) => {
+              const clip = document.createElement("div");
+              clip.className = "t-clip filler";
+              clip.style.left = f.start * pps + "px";
+              clip.style.width = Math.max(2, (f.end - f.start) * pps) + "px";
+              clip.title = 'Muletilla: "' + f.word + '" ' + fmtTime(f.start);
+              track.appendChild(clip);
+            });
+          }
+        }
+
+        function renderAudioTrack(totalW, pps) {
+          const track = $("#track-audio");
+          // Simple waveform visualization
+          const barCount = Math.min(400, Math.floor(totalW / 3));
+          for (let i = 0; i < barCount; i++) {
+            const bar = document.createElement("div");
+            bar.className = "waveform-bar";
+            const h = 3 + Math.random() * 22;
+            bar.style.height = h + "px";
+            bar.style.left = i * (totalW / barCount) + "px";
+            track.appendChild(bar);
+          }
+        }
+
+        function renderAnalysisOverlay(pps) {
+          // Key moments as green markers on video track
+          (analysisData.keyMoments || []).forEach((km) => {
+            const track = $("#track-video");
+            const clip = document.createElement("div");
+            clip.className = "t-clip keep";
+            clip.style.left = km.time * pps + "px";
+            clip.style.width = "6px";
+            clip.style.borderRadius = "50%";
+            clip.style.height = "6px";
+            clip.style.top = "50%";
+            clip.style.transform = "translateY(-50%)";
+            clip.style.background = "var(--green)";
+            clip.title = "Momento clave: " + km.label;
+            track.appendChild(clip);
+          });
+        }
+
+        function renderEditTracks(pps) {
+          // B-roll
+          const brollTrack = $("#track-broll");
+          (timelineData.brolls || []).forEach((b) => {
+            const clip = document.createElement("div");
+            clip.className = "t-clip broll";
+            clip.style.left = b.start * pps + "px";
+            clip.style.width = Math.max(4, (b.end - b.start) * pps) + "px";
+            clip.innerHTML =
+              '<span class="t-clip-label">' + b.query + "</span>";
+            brollTrack.appendChild(clip);
+          });
+
+          // Subtitles (editable)
+          const subTrack = $("#track-subtitles");
+          (timelineData.subtitles || []).forEach((s, i) => {
+            const clip = document.createElement("div");
+            clip.className = "t-clip subtitle";
+            clip.style.left = s.start * pps + "px";
+            clip.style.width = Math.max(4, (s.end - s.start) * pps) + "px";
+            clip.innerHTML = '<span class="t-clip-label">' + s.text + "</span>";
+            clip.title = 'Clic para editar: "' + s.text + '"';
+            clip.addEventListener("click", (e) => {
+              e.stopPropagation();
+              openSubtitleEditor(i, s);
+            });
+            subTrack.appendChild(clip);
+          });
+
+          // SFX
+          const sfxTrack = $("#track-sfx");
+          (timelineData.sfx || []).forEach((s) => {
+            const clip = document.createElement("div");
+            clip.className = "t-clip sfx";
+            clip.style.left = s.time * pps + "px";
+            clip.title = s.name;
+            sfxTrack.appendChild(clip);
+          });
+
+          // Transitions as markers on video track
+          const vTrack = $("#track-video");
+          (timelineData.transitions || []).forEach((t) => {
+            const marker = document.createElement("div");
+            marker.className = "t-clip transition-marker";
+            marker.style.left = t.time * pps - 6 + "px";
+            marker.innerHTML = "&#9670;";
+            marker.title = "Transicion: " + t.type;
+            vTrack.appendChild(marker);
+          });
+
+          // Zoom markers
+          (timelineData.zooms || []).forEach((z) => {
+            const marker = document.createElement("div");
+            marker.className = "t-clip zoom-marker";
+            marker.style.left = z.time * pps + "px";
+            marker.title = "Zoom " + z.scale + "x";
+            vTrack.appendChild(marker);
+          });
+        }
+
+        function updatePlayhead(time) {
+          if (!totalDuration) return;
+          const pps = pxPerSecond();
+          const x = 80 + time * pps;
+          $("#playhead").style.left = x + "px";
+        }
+
+        // Click on timeline to seek
+        timelineBody.addEventListener("click", (e) => {
+          if (!video.src || !totalDuration) return;
+          const rect = timelineBody.getBoundingClientRect();
+          const scrollLeft = timelineBody.scrollLeft;
+          const x = e.clientX - rect.left + scrollLeft - 80;
+          if (x < 0) return;
+          const pps = pxPerSecond();
+          const time = x / pps;
+          if (time >= 0 && time <= totalDuration) video.currentTime = time;
+        });
+
+        /* ========== STAGE 1 -> 2: PREPARE (streaming) ========== */
+        $("#btn-analyze").addEventListener("click", async () => {
+          const ready = uploadedFiles.filter((f) => f.fileId);
+          if (!ready.length) {
+            showToast("No hay videos");
+            return;
+          }
+
+          // Go to analysis stage
+          setStage("analysis");
+          $("#analysis-progress").classList.remove("hidden");
+          $("#analysis-results").classList.add("hidden");
+          $("#analysis-message").textContent = "Preparando pipeline DAG...";
+          $("#analysis-fill").style.width = "0";
+          $("#analysis-pct").textContent = "0%";
+          // Reset DAG tracker
+          Object.keys(dagTasks).forEach(
+            (k) => (dagTasks[k].status = "pending"),
+          );
+          updateDagUI();
+
+          // Select first file for preview if not already
+          if (!selectedFile && ready[0]) selectFile(ready[0]);
+
+          try {
+            const res = await fetch(API + "/analyze-video", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ file_id: ready[0].fileId }),
+            });
+            if (!res.ok) throw new Error("Error " + res.status);
+            const data = await res.json();
+            jobId = data.job_id;
+            window._analyzeJobId = data.job_id;
+            prepareJobId = data.job_id;
+            connectWS(jobId);
+          } catch (err) {
+            showToast("Error: " + err.message);
+            simulateAnalysis(); // fallback
+          }
+        });
+
+        function simulateAnalysis() {
+          // Generate demo data for development/testing using the new event system
+          const dur = totalDuration || 120;
+          const scenes = [];
+          let t = 0;
+          while (t < dur) {
+            const len = 3 + Math.random() * 8;
+            scenes.push({ start: t, end: Math.min(t + len, dur) });
+            t += len + Math.random() * 0.5;
+          }
+          const silences = [];
+          for (let i = 0; i < Math.floor(dur / 20); i++) {
+            const st = Math.random() * dur;
+            silences.push({ start: st, end: st + 0.5 + Math.random() * 2 });
+          }
+          const fillers = [];
+          const fWords = ["eh", "um", "este", "bueno", "o sea", "pues"];
+          for (let i = 0; i < Math.floor(dur / 15); i++) {
+            const st = Math.random() * dur;
+            fillers.push({
+              start: st,
+              end: st + 0.3 + Math.random() * 0.5,
+              word: fWords[Math.floor(Math.random() * fWords.length)],
+            });
+          }
+
+          // Simulate streaming events with delays
+          let p = 0;
+          const iv = setInterval(() => {
+            p += 2 + Math.random() * 5;
+            if (p < 30) {
+              handleEvent("progress", {
+                percent: p,
+                message: "Detectando escenas...",
+              });
+            } else if (p < 35 && !analysisData?.scenes) {
+              handleEvent("scenes_detected", { scenes: scenes });
+              handleEvent("progress", {
+                percent: p,
+                message: "Analizando audio...",
+              });
+            } else if (p < 50) {
+              handleEvent("progress", {
+                percent: p,
+                message: "Buscando silencios...",
+              });
+            } else if (p < 55 && !analysisData?.silences) {
+              handleEvent("silences_detected", {
+                silences: silences,
+                count: silences.length,
+              });
+              handleEvent("progress", {
+                percent: p,
+                message: "Identificando muletillas...",
+              });
+            } else if (p < 70) {
+              handleEvent("progress", {
+                percent: p,
+                message: "Identificando muletillas...",
+              });
+            } else if (p < 75 && !analysisData?.fillers) {
+              handleEvent("fillers_detected", {
+                fillers: fillers,
+                count: fillers.length,
+              });
+            } else if (p < 100) {
+              handleEvent("progress", {
+                percent: p,
+                message: "Finalizando...",
+              });
+            }
+            if (p >= 100) {
+              clearInterval(iv);
+              handleEvent("all_ready", {
+                stats: {
+                  scenes: scenes.length,
+                  silences: silences.length,
+                  fillers: fillers.length,
+                  broll_clips: 0,
+                  sfx_clips: 0,
+                  words: 0,
+                  original_duration: dur,
+                  clean_duration: dur * 0.8,
+                },
+                elapsed: "12",
+              });
+            }
+          }, 200);
+        }
+
+        /* ========== STAGE 2 -> 3: APPLY CUTS ========== */
+        $("#btn-apply-cuts").addEventListener("click", () => {
+          setStage("editing");
+          showToast("Cortes marcados. Configura la edicion IA.", "info");
+        });
+
+        /* ========== STAGE 3: INTERPRET PROMPT ========== */
+        let currentEditPlan = null;
+
+        $("#btn-interpret").addEventListener("click", async () => {
+          const prompt = $("#instructions").value.trim();
+          if (!prompt) {
+            showToast("Escribe instrucciones para la IA", "warning");
+            return;
+          }
+          const theJobId = prepareJobId || window._analyzeJobId;
+          if (!theJobId) {
+            showToast("Primero analiza un video", "warning");
+            return;
+          }
+
+          const btn = $("#btn-interpret");
+          btn.disabled = true;
+          $("#interpret-spinner").classList.remove("hidden");
+
+          try {
+            const res = await fetch(API + "/interpret", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ job_id: theJobId, prompt: prompt }),
+            });
+            if (!res.ok) throw new Error("Server error " + res.status);
+            const data = await res.json();
+            currentEditPlan = data.edit_plan;
+            applyEditPlanToUI(currentEditPlan);
+            $("#edit-configure").classList.add("hidden");
+            $("#edit-review").classList.remove("hidden");
+            // Enable export button now that user can review the plan
+            const exportBtn = $("#btn-edit");
+            exportBtn.disabled = false;
+            exportBtn.innerHTML = "&#9889; EXPORTAR VIDEO";
+          } catch (err) {
+            showToast("Error interpretando: " + err.message);
+          } finally {
+            btn.disabled = false;
+            $("#interpret-spinner").classList.add("hidden");
+          }
+        });
+
+        function applyEditPlanToUI(plan) {
+          // Show AI explanation
+          $("#ai-explanation").textContent =
+            plan.explanation || "Plan de edicion generado.";
+
+          // Set toggles
+          const toggleMap = {
+            subtitles: plan.enable_subtitles,
+            broll: plan.enable_broll,
+            sfx: plan.enable_sfx,
+            vertical: plan.vertical,
+            remove_silences: plan.remove_silences,
+            remove_fillers: plan.remove_fillers,
+          };
+          $$("#edit-review .toggle").forEach((t) => {
+            const key = t.dataset.option;
+            if (key in toggleMap) {
+              t.classList.toggle("active", !!toggleMap[key]);
+            }
+          });
+
+          // Set subtitle style
+          if (plan.subtitle_style) {
+            $$("#edit-review .sub-style").forEach((s) => {
+              s.classList.toggle(
+                "active",
+                s.dataset.style === plan.subtitle_style,
+              );
+            });
+          }
+
+          // Set cut slider
+          if (plan.cut_interval) {
+            const slider = $("#cut-slider");
+            slider.value = Math.max(2, Math.min(5, plan.cut_interval));
+            $("#cut-val").textContent = slider.value + "s";
+          }
+        }
+
+        // Back button - return to configure, disable export
+        $("#btn-back-configure").addEventListener("click", () => {
+          $("#edit-review").classList.add("hidden");
+          $("#edit-configure").classList.remove("hidden");
+          $("#btn-edit").disabled = true;
+          currentEditPlan = null;
+        });
+
+        /* ========== STAGE 3: EXPORT ========== */
+        $("#btn-edit").addEventListener("click", async () => {
+          if (!currentEditPlan) {
+            showToast("Primero interpreta tus instrucciones con IA", "warning");
+            return;
+          }
+          startExport();
+        });
+
+        async function startExport() {
+          const btn = $("#btn-edit");
+          btn.disabled = true;
+          btn.innerHTML = '<span class="btn-spinner"></span> Preparando...';
+          $("#edit-progress").classList.remove("hidden");
+          $("#edit-message").textContent = "";
+
+          const theJobId = prepareJobId || window._analyzeJobId;
+
+          // Gather current toggle states from review panel
+          const opts = {};
+          $$("#edit-review .toggle").forEach(
+            (t) => (opts[t.dataset.option] = t.classList.contains("active")),
+          );
+          opts.subtitle_style =
+            $("#edit-review .sub-style.active")?.dataset.style || "hormozi";
+          opts.color_grade = currentEditPlan?.color_grade || "dopamine";
+          opts.quality = currentEditPlan?.quality || "high";
+
+          // Step 1: Generate assets if needed (B-roll/SFX)
+          const needAssets =
+            currentEditPlan &&
+            ((currentEditPlan.enable_broll &&
+              currentEditPlan.broll_queries?.length) ||
+              (currentEditPlan.enable_sfx &&
+                currentEditPlan.sfx_descriptions?.length));
+
+          if (needAssets) {
+            try {
+              btn.innerHTML =
+                '<span class="btn-spinner"></span> Generando assets...';
+              $("#edit-message").textContent =
+                "Generando B-roll y efectos de sonido...";
+              $("#edit-fill").style.width = "10%";
+              $("#edit-pct").textContent = "10%";
+
+              const assetRes = await fetch(API + "/generate-assets", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  job_id: theJobId,
+                  edit_plan: currentEditPlan,
+                }),
+              });
+              if (!assetRes.ok)
+                throw new Error("Error generando assets: " + assetRes.status);
+              const assetData = await assetRes.json();
+
+              // Poll until assets are ready
+              await waitForJobCompletion(assetData.job_id, (pct, msg) => {
+                const scaledPct = 10 + pct * 0.4; // 10-50%
+                $("#edit-fill").style.width = scaledPct + "%";
+                $("#edit-pct").textContent = Math.round(scaledPct) + "%";
+                if (msg) $("#edit-message").textContent = msg;
+              });
+
+              btn.innerHTML =
+                '<span class="btn-spinner"></span> Assets listos! Exportando...';
+            } catch (err) {
+              console.warn("Asset generation issue:", err);
+              showToast("Assets parciales, continuando export...", "warning");
+            }
+          }
+
+          // Step 2: Export
+          try {
+            btn.innerHTML =
+              '<span class="btn-spinner"></span> Exportando video...';
+            $("#edit-message").textContent =
+              "Exportando con single-pass FFmpeg...";
+            $("#edit-fill").style.width = "50%";
+            $("#edit-pct").textContent = "50%";
+
+            const res = await fetch(API + "/export", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ job_id: theJobId, options: opts }),
+            });
+            if (!res.ok) throw new Error("Server error " + res.status);
+            const data = await res.json();
+            jobId = data.job_id;
+            connectWS(jobId);
+          } catch (err) {
+            showToast("Error: " + err.message);
+            btn.disabled = false;
+            btn.innerHTML = "&#9889; EXPORTAR VIDEO";
+          }
+        }
+
+        // Helper: poll job status until complete
+        async function waitForJobCompletion(jid, onProgress) {
+          const maxWait = 180000; // 3 min max
+          const start = Date.now();
+          while (Date.now() - start < maxWait) {
+            try {
+              const res = await fetch(API + "/status/" + jid);
+              if (!res.ok) break;
+              const status = await res.json();
+              const pct = status.progress || 0;
+              onProgress(pct, status.message || "");
+              if (
+                status.state === "ready" ||
+                status.state === "done" ||
+                status.state === "error"
+              )
+                break;
+            } catch (e) {
+              break;
+            }
+            await new Promise((r) => setTimeout(r, 2000));
+          }
+        }
+
+        async function startFullEdit() {
+          const ready = uploadedFiles.filter((f) => f.fileId);
+          if (!ready.length) {
+            showToast("No hay videos listos");
+            return;
+          }
+
+          const btn = $("#btn-edit");
+          btn.disabled = true;
+          btn.innerHTML = '<span class="btn-spinner"></span> Procesando...';
+          $("#edit-progress").classList.remove("hidden");
+          renderEditSteps(null, []);
+
+          const opts = {};
+          $$("#edit-review .toggle").forEach(
+            (t) => (opts[t.dataset.option] = t.classList.contains("active")),
+          );
+          opts.cut_interval = parseFloat($("#cut-slider").value);
+          opts.subtitle_style =
+            $("#edit-review .sub-style.active")?.dataset.style || "hormozi";
+
+          const body = {
+            file_id: ready[0].fileId,
+            instructions: $("#instructions").value,
+            options: opts,
+          };
+
+          try {
+            const res = await fetch(API + "/edit", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(body),
+            });
+            if (!res.ok) throw new Error("Server error " + res.status);
+            const data = await res.json();
+            jobId = data.job_id || jobId;
+            connectWS(jobId);
+          } catch (err) {
+            showToast("Error al iniciar edicion: " + err.message);
+            simulateEditing();
+          }
+        }
+
+        function renderEditSteps(current, completed) {
+          const container = $("#edit-steps");
+          container.innerHTML = EDIT_STEPS.map((s) => {
+            const isDone = completed.includes(s.key);
+            const isActive = s.key === current;
+            let icon = s.icon;
+            if (isDone)
+              icon = '<span style="color:var(--success)">&#10003;</span>';
+            else if (isActive) icon = '<span class="mini-spinner"></span>';
+            return `<div class="progress-step ${isDone ? "done" : ""} ${isActive ? "active" : ""}">
+        <div class="progress-step-icon">${icon}</div>
+        <span>${s.label}${s.engine ? ' <span style="color:var(--text-muted);font-size:10px">(' + s.engine + ")</span>" : ""}</span>
+      </div>`;
+          }).join("");
+        }
+
+        function resetEditButton() {
+          const btn = $("#btn-edit");
+          btn.disabled = false;
+          btn.innerHTML = "&#9889; EXPORTAR VIDEO";
+        }
+
+        function simulateEditing() {
+          let p = 0;
+          let stepIdx = 0;
+          const iv = setInterval(() => {
+            p += 1 + Math.random() * 3;
+            const stepPct = (stepIdx + 1) * (100 / EDIT_STEPS.length);
+            if (p > stepPct && stepIdx < EDIT_STEPS.length) stepIdx++;
+
+            const msgs = {
+              0: "Analizando contenido del video...",
+              1: "Eliminando silencios y muletillas...",
+              2: "Buscando B-roll relevante...",
+              3: "Aplicando transiciones y efectos...",
+              4: "Renderizando video final...",
+            };
+
+            handleEvent("export_progress", {
+              percent: Math.min(p, 100),
+              step: Math.min(stepIdx + 1, EDIT_STEPS.length),
+              message: msgs[Math.min(stepIdx, 4)] || "Procesando...",
+            });
+
+            if (p >= 100) {
+              clearInterval(iv);
+              handleEvent("export_complete", { video_url: video.src });
+            }
+          }, 300);
+        }
+
+        /* ========== DOWNLOAD ========== */
+        $("#btn-download").addEventListener("click", () => {
+          if (!jobId) {
+            showToast("No hay video para descargar");
+            return;
+          }
+          const url = API + "/download/" + jobId;
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = "edited_video.mp4";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+        });
+
+        /* ========== REDO ========== */
+        $("#btn-redo").addEventListener("click", () => {
+          setStage("editing");
+        });
+
+        /* ========== WEBSOCKET / POLLING ========== */
+        function connectWS(id) {
+          const proto = location.protocol === "https:" ? "wss" : "ws";
+          const host = location.host || "localhost:8000";
+          try {
+            ws = new WebSocket(proto + "://" + host + "/ws/" + id);
+          } catch (e) {
+            return;
+          }
+
+          ws.onopen = () => console.log("WS connected", id);
+          ws.onmessage = (e) => {
+            try {
+              const msg = JSON.parse(e.data);
+              handleEvent(msg.event, msg.data);
+            } catch (err) {
+              console.error(err);
+            }
+          };
+          ws.onerror = () => {
+            ws.close();
+            startPolling(id);
+          };
+        }
+
+        /* DAG tracking state */
+        const dagTasks = {
+          audio: { label: "Audio", status: "pending" },
+          gemini: { label: "Gemini", status: "pending" },
+          whisper: { label: "Whisper", status: "pending" },
+          silences: { label: "Silencios", status: "pending" },
+          fillers: { label: "Muletillas", status: "pending" },
+          emphasis: { label: "Enfasis", status: "pending" },
+          subtitles: { label: "Subs", status: "pending" },
+          broll: { label: "B-roll", status: "pending" },
+          sfx: { label: "SFX", status: "pending" },
+          cuts: { label: "Cortes", status: "pending" },
+        };
+
+        function updateDagUI() {
+          const container = document.getElementById("dag-tasks");
+          if (!container) return;
+          container.innerHTML = Object.entries(dagTasks)
+            .map(([k, v]) => {
+              const icon =
+                v.status === "done"
+                  ? "&#10003;"
+                  : v.status === "running"
+                    ? "&#9679;"
+                    : v.status === "error"
+                      ? "&#10007;"
+                      : "&#9675;";
+              return `<div class="dag-pill ${v.status}">${icon} ${v.label}</div>`;
+            })
+            .join("");
+        }
+
+        function dagMark(name, status) {
+          if (dagTasks[name]) dagTasks[name].status = status;
+          updateDagUI();
+        }
+
+        function handleEvent(event, data) {
+          switch (event) {
+            case "progress":
+              updateProgress(data.percent, data.message);
+              // Infer DAG task status from progress messages
+              const msg = (data.message || "").toLowerCase();
+              if (msg.includes("audio extra")) dagMark("audio", "done");
+              if (msg.includes("gemini analizando"))
+                dagMark("gemini", "running");
+              if (msg.includes("gemini completo")) dagMark("gemini", "done");
+              if (msg.includes("whisper transcri"))
+                dagMark("whisper", "running");
+              if (msg.includes("transcripcion lista"))
+                dagMark("whisper", "done");
+              if (msg.includes("detectando silencios"))
+                dagMark("silences", "running");
+              if (
+                msg.includes("pipeline paralelo") ||
+                msg.includes("pipeline dag")
+              ) {
+                dagMark("audio", "running");
+                dagMark("gemini", "running");
+                dagMark("sfx", "running");
+              }
+              break;
+            case "video_info":
+              totalDuration = data.duration;
+              renderTimeline();
+              break;
+            case "scenes_detected":
+              if (!analysisData) analysisData = {};
+              analysisData.scenes = (data.scenes || []).map((s) => ({
+                ...s,
+                removed: false,
+              }));
+              dagMark("gemini", "done");
+              renderTimeline();
+              showToast(
+                data.scenes.length + " escenas detectadas",
+                "info",
+                2000,
+              );
+              break;
+            case "silences_detected":
+              if (!analysisData) analysisData = {};
+              analysisData.silences = data.silences || [];
+              dagMark("silences", "done");
+              renderTimeline();
+              showToast(data.count + " silencios detectados", "info", 2000);
+              break;
+            case "fillers_detected":
+              if (!analysisData) analysisData = {};
+              analysisData.fillers = data.fillers || [];
+              dagMark("fillers", "done");
+              renderTimeline();
+              showToast(data.count + " muletillas encontradas", "info", 2000);
+              break;
+            case "transcription_ready":
+              if (!timelineData) timelineData = {};
+              timelineData.words = data.words || [];
+              dagMark("whisper", "done");
+              dagMark("fillers", "running");
+              dagMark("emphasis", "running");
+              renderTimeline();
+              showToast(
+                data.word_count + " palabras transcritas",
+                "info",
+                2000,
+              );
+              break;
+            case "language_detected":
+              const badge = document.getElementById("lang-badge");
+              if (badge) {
+                badge.textContent =
+                  "Idioma: " + (data.language || "?").toUpperCase();
+                badge.style.display = "";
+              }
+              break;
+            case "transcription_corrected":
+              showToast(
+                "Transcripcion corregida automaticamente",
+                "success",
+                2000,
+              );
+              break;
+            case "emphasis_ready":
+              if (!timelineData) timelineData = {};
+              timelineData.zooms = (data.emphasis || []).map((e) => ({
+                time: e.start,
+                scale: 1.3,
+              }));
+              dagMark("emphasis", "done");
+              dagMark("subtitles", "running");
+              renderTimeline();
+              break;
+            case "broll_ready":
+              if (!timelineData) timelineData = {};
+              if (!timelineData.brolls) timelineData.brolls = [];
+              timelineData.brolls.push({
+                start: data.clip.start,
+                end: data.clip.end,
+                query: data.clip.query,
+                _index: data.clip.index,
+              });
+              dagMark("broll", "running");
+              renderTimeline();
+              updateBrollPanel(data.clip, data.total);
+              showToast('B-roll: "' + data.clip.query + '"', "success", 1500);
+              break;
+            case "sfx_ready":
+              if (!timelineData) timelineData = {};
+              if (!timelineData.sfx) timelineData.sfx = [];
+              timelineData.sfx.push({
+                time:
+                  (data.clip.index / Math.max(data.total, 1)) *
+                  (totalDuration || 30),
+                name: data.clip.description,
+              });
+              dagMark(
+                "sfx",
+                timelineData.sfx.length >= data.total ? "done" : "running",
+              );
+              renderTimeline();
+              updateSfxPanel(data.clip, data.total);
+              break;
+            case "subtitles_ready":
+              if (!timelineData) timelineData = {};
+              timelineData.subtitles = data.subtitles || [];
+              dagMark("subtitles", "done");
+              renderTimeline();
+              break;
+            case "cuts_computed":
+              if (!analysisData) analysisData = {};
+              analysisData.keepSegments = data.keep_segments;
+              dagMark("cuts", "done");
+              updateCutsInfo(data);
+              renderTimeline();
+              break;
+            case "all_ready":
+              // Mark all remaining as done
+              Object.keys(dagTasks).forEach((k) => {
+                if (dagTasks[k].status !== "error") dagTasks[k].status = "done";
+              });
+              // Mark any errors from DAG
+              if (data.dag_errors) {
+                Object.keys(data.dag_errors).forEach((k) =>
+                  dagMark(k, "error"),
+                );
+              }
+              updateDagUI();
+              handleAllReady(data);
+              break;
+            case "export_progress":
+              updateExportProgress(data);
+              break;
+            case "export_complete":
+              handleExportComplete(data);
+              break;
+            case "error":
+              showToast("Error: " + (data.message || "Unknown"), "error", 5000);
+              break;
+          }
+        }
+
+        /* ========== STREAMING UI UPDATE FUNCTIONS ========== */
+        function updateProgress(percent, message) {
+          $("#analysis-fill").style.width = percent + "%";
+          $("#analysis-pct").textContent = Math.round(percent) + "%";
+          if (message) $("#analysis-message").textContent = message;
+        }
+
+        function updateBrollPanel(clip, total) {
+          const list = document.getElementById("broll-list");
+          if (list.querySelector(".placeholder")) list.innerHTML = "";
+          list.innerHTML +=
+            '<div class="asset-item">' +
+            '<div class="asset-thumb">&#127916;</div>' +
+            '<div class="asset-info">' +
+            '<div class="asset-name">' +
+            clip.query +
+            "</div>" +
+            '<div class="asset-meta">' +
+            fmtTime(clip.start) +
+            " - " +
+            fmtTime(clip.end) +
+            "</div>" +
+            "</div>" +
+            "</div>";
+        }
+
+        function updateSfxPanel(clip, total) {
+          const list = document.getElementById("sfx-list");
+          if (list.querySelector(".placeholder")) list.innerHTML = "";
+          list.innerHTML +=
+            '<div class="asset-item">' +
+            '<div class="asset-thumb">&#128266;</div>' +
+            '<div class="asset-info">' +
+            '<div class="asset-name">' +
+            clip.description +
+            "</div>" +
+            '<div class="asset-meta">SFX ' +
+            (clip.index + 1) +
+            "/" +
+            total +
+            "</div>" +
+            "</div>" +
+            "</div>";
+        }
+
+        function updateCutsInfo(data) {
+          const removed = data.original_duration - data.clean_duration;
+          $("#analysis-summary").innerHTML +=
+            "<br>&#9986; Se eliminaran " + fmtTime(removed) + " de contenido";
+        }
+
+        function handleAllReady(data) {
+          prepareJobId = jobId;
+          showToast("Analisis completo! Escribe tus instrucciones.", "success");
+
+          // Update analysis summary
+          const stats = data.stats || {};
+          $("#analysis-summary").innerHTML =
+            "&#127916; " +
+            (stats.scenes || 0) +
+            " escenas<br>" +
+            "&#128263; " +
+            (stats.silences || 0) +
+            " silencios detectados<br>" +
+            "&#128172; " +
+            (stats.fillers || 0) +
+            " muletillas<br>" +
+            "&#128221; " +
+            (stats.words || 0) +
+            " palabras transcritas<br>" +
+            "&#9201; " +
+            fmtTime(stats.original_duration) +
+            " &#8594; " +
+            fmtTime(stats.clean_duration) +
+            "<br>" +
+            "&#10004; Analizado en " +
+            data.elapsed +
+            "s";
+
+          // Go to editing stage but show configure panel (prompt input)
+          setStage("editing");
+          $("#analysis-results").classList.remove("hidden");
+          $("#timeline-legend").style.display = "flex";
+
+          // Ensure configure panel is visible, review is hidden
+          $("#edit-configure").classList.remove("hidden");
+          $("#edit-review").classList.add("hidden");
+
+          // Export button stays disabled until user interprets
+          const btn = $("#btn-edit");
+          btn.innerHTML = "&#9889; EXPORTAR VIDEO";
+          btn.disabled = true;
+        }
+
+        function updateExportProgress(data) {
+          $("#edit-fill").style.width = data.percent + "%";
+          $("#edit-pct").textContent = Math.round(data.percent) + "%";
+          if (data.message) $("#edit-message").textContent = data.message;
+
+          renderEditSteps(
+            EDIT_STEPS[Math.min(data.step - 1, EDIT_STEPS.length - 1)]?.key,
+            EDIT_STEPS.slice(0, Math.max(0, data.step - 1)).map((s) => s.key),
+          );
+        }
+
+        function handleExportComplete(data) {
+          setStage("export");
+          video.src = API + "/download/" + jobId;
+          video.load();
+          showToast("Video exportado!", "success");
+          resetEditButton();
+        }
+
+        function startPolling(id) {
+          if (pollTimer) clearInterval(pollTimer);
+          pollTimer = setInterval(async () => {
+            try {
+              const res = await fetch(API + "/status/" + id);
+              if (!res.ok) return;
+              const data = await res.json();
+              // Polling returns array of events or single status
+              if (Array.isArray(data.events)) {
+                data.events.forEach((evt) => handleEvent(evt.event, evt.data));
+              } else if (data.event) {
+                handleEvent(data.event, data.data);
+              }
+              if (data.status === "done" || data.status === "error")
+                cleanupConnection();
+            } catch (e) {}
+          }, 1500);
+        }
+
+        function cleanupConnection() {
+          if (ws) {
+            try {
+              ws.close();
+            } catch (e) {}
+            ws = null;
+          }
+          if (pollTimer) {
+            clearInterval(pollTimer);
+            pollTimer = null;
+          }
+        }
+
+        /* ========== SUBTITLE DISPLAY ========== */
+        function updateSubtitleDisplay() {
+          if (!timelineData || !timelineData.subtitles) return;
+          const t = video.currentTime;
+          const sub = timelineData.subtitles.find(
+            (s) => t >= s.start && t <= s.end,
+          );
+          const el = $("#preview-subtitle");
+          if (sub) {
+            el.textContent = sub.text;
+            el.classList.add("visible");
+          } else {
+            el.classList.remove("visible");
+          }
+        }
+        video.addEventListener("timeupdate", updateSubtitleDisplay);
+
+        /* ========== SUBTITLE EDITOR ========== */
+        function openSubtitleEditor(index, sub) {
+          // Create modal
+          const overlay = document.createElement("div");
+          overlay.className = "sub-edit-overlay";
+          overlay.innerHTML = `
+      <div class="sub-edit-modal">
+        <h4>Editar Subtitulo #${index + 1}</h4>
+        <input class="sub-edit-input" id="sub-edit-text" value="${sub.text.replace(/"/g, "&quot;")}" placeholder="Texto del subtitulo">
+        <div class="sub-edit-row">
+          <div style="flex:1"><label>Inicio (s)</label><input class="sub-edit-input" id="sub-edit-start" type="number" step="0.1" value="${sub.start.toFixed(2)}"></div>
+          <div style="flex:1"><label>Fin (s)</label><input class="sub-edit-input" id="sub-edit-end" type="number" step="0.1" value="${sub.end.toFixed(2)}"></div>
+        </div>
+        <div class="sub-edit-actions">
+          <button class="sub-edit-btn danger" id="sub-edit-delete">Eliminar</button>
+          <button class="sub-edit-btn" id="sub-edit-cancel">Cancelar</button>
+          <button class="sub-edit-btn primary" id="sub-edit-save">Guardar</button>
+        </div>
+      </div>
+    `;
+          document.body.appendChild(overlay);
+
+          // Seek video to subtitle time
+          if (video.src) video.currentTime = sub.start;
+
+          overlay.querySelector("#sub-edit-cancel").onclick = () =>
+            overlay.remove();
+          overlay.addEventListener("click", (e) => {
+            if (e.target === overlay) overlay.remove();
+          });
+
+          overlay.querySelector("#sub-edit-save").onclick = async () => {
+            const newText = overlay.querySelector("#sub-edit-text").value;
+            const newStart = parseFloat(
+              overlay.querySelector("#sub-edit-start").value,
+            );
+            const newEnd = parseFloat(
+              overlay.querySelector("#sub-edit-end").value,
+            );
+
+            // Update local data
+            if (
+              timelineData &&
+              timelineData.subtitles &&
+              timelineData.subtitles[index]
+            ) {
+              timelineData.subtitles[index].text = newText;
+              timelineData.subtitles[index].start = newStart;
+              timelineData.subtitles[index].end = newEnd;
+            }
+
+            // Update on server if we have a job
+            if (prepareJobId) {
+              try {
+                await fetch(API + "/subtitles/" + prepareJobId, {
+                  method: "PUT",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    job_id: prepareJobId,
+                    index: index,
+                    text: newText,
+                    start: newStart,
+                    end: newEnd,
+                  }),
+                });
+              } catch (e) {
+                console.warn("Server subtitle update failed:", e);
+              }
+            }
+
+            renderTimeline();
+            overlay.remove();
+            showToast("Subtitulo actualizado", "success", 1500);
+          };
+
+          overlay.querySelector("#sub-edit-delete").onclick = async () => {
+            if (timelineData && timelineData.subtitles) {
+              timelineData.subtitles.splice(index, 1);
+            }
+            if (prepareJobId) {
+              try {
+                await fetch(API + "/subtitles/" + prepareJobId + "/" + index, {
+                  method: "DELETE",
+                });
+              } catch (e) {}
+            }
+            renderTimeline();
+            overlay.remove();
+            showToast("Subtitulo eliminado", "info", 1500);
+          };
+        }
+
+        /* ========== SPELL CORRECTION ========== */
+        document.addEventListener("click", (e) => {
+          if (e.target.id === "btn-correct-subs") {
+            correctSubtitles();
+          }
+        });
+
+        async function correctSubtitles() {
+          if (!prepareJobId) {
+            showToast("Primero analiza el video", "error");
+            return;
+          }
+          const btn = $("#btn-correct-subs");
+          btn.disabled = true;
+          btn.textContent = "Corrigiendo...";
+          try {
+            const res = await fetch(
+              API + "/correct-subtitles/" + prepareJobId,
+              { method: "POST" },
+            );
+            if (!res.ok) throw new Error("Error " + res.status);
+            const data = await res.json();
+            showToast(
+              data.corrected + " subtitulos corregidos (" + data.language + ")",
+              "success",
+              3000,
+            );
+            if (data.language) {
+              const badge = $("#lang-badge");
+              badge.textContent = "Idioma: " + data.language.toUpperCase();
+              badge.style.display = "";
+            }
+            // Reload subtitles from server
+            const subsRes = await fetch(API + "/subtitles/" + prepareJobId);
+            if (subsRes.ok) {
+              const subsData = await subsRes.json();
+              if (timelineData) timelineData.subtitles = subsData.subtitles;
+              renderTimeline();
+            }
+          } catch (err) {
+            showToast("Error al corregir: " + err.message, "error");
+          }
+          btn.disabled = false;
+          btn.textContent = "\u270E Corregir ortografia";
+        }
+
+        /* ========== B-ROLL PREVIEW ON VIDEO ========== */
+        function updateBrollPreview() {
+          if (!timelineData || !timelineData.brolls || !prepareJobId) return;
+          const t = video.currentTime;
+          const broll = timelineData.brolls.find(
+            (b) => t >= b.start && t <= b.end,
+          );
+          const overlay = $("#broll-overlay");
+          const brollVideo = $("#broll-preview-video");
+
+          if (broll && broll._index !== undefined) {
+            const src =
+              API + "/broll-file/" + prepareJobId + "/" + broll._index;
+            if (brollVideo.src !== src) {
+              brollVideo.src = src;
+              brollVideo.currentTime = 0;
+              brollVideo.play().catch(() => {});
+            }
+            overlay.style.display = "";
+          } else {
+            if (overlay.style.display !== "none") {
+              overlay.style.display = "none";
+              brollVideo.pause();
+              brollVideo.src = "";
+            }
+          }
+        }
+        video.addEventListener("timeupdate", updateBrollPreview);
+
+        /* ========== INIT ========== */
+        setStage("upload");
+        renderTimeline();
+      })();
+    </script>
+  </body>
+</html>

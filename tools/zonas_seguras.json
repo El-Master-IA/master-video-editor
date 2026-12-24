@@ -1,0 +1,14 @@
+{
+  "_nota": "Zona segura común de Instagram Reels y TikTok (9:16). Fracciones del cuadro; en 1080x1920 van los píxeles. Mismos valores que app/api/safe_zone.py.",
+  "segura": {"izquierda": 0.055, "derecha": 0.85, "arriba": 0.12, "abajo": 0.60,
+             "px_1080x1920": {"x": [60, 918], "y": [230, 1152]}},
+  "banda_comentarios": {"arriba": 0.60, "abajo": 0.76, "px_1080x1920": {"y": [1152, 1459]},
+                        "uso": "solo imagen (b-roll, fondo); nada de texto ni caras importantes"},
+  "fuera": ["arriba del 12 %: barra de búsqueda de TikTok y cabecera de Instagram",
+            "derecha del 85 %: columna de botones (me gusta, comentarios, compartir)",
+            "abajo del 76 %: usuario, descripción, música y caja de comentarios"],
+  "subtitulos": {"base_en": 0.56, "ancho_max_px_1080": 858},
+  "motion": {"titulos": "tercio superior de la zona segura (y 230-700 en 1080x1920)",
+             "lower_third": "justo encima de los subtítulos o en el tercio superior; nunca abajo del 60 %",
+             "logo": "esquina superior izquierda dentro de la zona segura"}
+}

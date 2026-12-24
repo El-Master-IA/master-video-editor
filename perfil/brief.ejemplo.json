@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "marca": {
+    "nombre": "Marca de Ejemplo",
+    "handle": "@marcadeejemplo",
+    "logo": "perfil/marca/logo.png",
+    "web": "https://ejemplo.com",
+    "colores": {"primario": "#111827", "secundario": "#F9FAFB", "acento": "#FACC15", "fondo": "#0B0B0F", "texto": "#FFFFFF"},
+    "tipografias": {"titulos": "Anton", "texto": "Poppins"}
+  },
+  "lineas": [
+    {
+      "id": "reel-hablado",
+      "redes": ["instagram", "tiktok"],
+      "formato": "9:16",
+      "referencias": ["perfil/referencias/reel-1.mp4"],
+      "notas": "Gancho con la promesa en la primera frase.",
+      "ajustes": {"velocidad": 1.15}
+    },
+    {
+      "id": "tutorial-pantalla",
+      "redes": ["youtube"],
+      "formato": "16:9",
+      "referencias": [],
+      "ajustes": {"subtitulos": "minimal", "musica": false}
+    }
+  ],
+  "linea_por_defecto": "reel-hablado",
+  "edicion": {
+    "velocidad": 1.1,
+    "tono": "energetico",
+    "subtitulos": {"plantilla": "impacto", "fuente": null, "colores": {}, "usar_colores_de_marca": true},
+    "look_color": "dopamine",
+    "musica": {"usar": true, "estilo": "upbeat", "fuente": "gratis", "volumen": 0.12},
+    "sfx": false,
+    "motion": {"intro": false, "lower_third": true, "cta": true, "texto_en_pantalla": true, "cta_texto": "Sígueme para más"}
+  },
+  "idioma": "es",
+  "muletillas_propias": ["o sea", "tipo"],
+  "proveedores": {"permitidos": [], "tope_gasto_usd_mes": 0},
+  "motor_motion": "hyperframes"
+}

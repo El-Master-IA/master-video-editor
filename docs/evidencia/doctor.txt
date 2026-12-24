@@ -1,0 +1,65 @@
+$ python3 -I tools/doctor.py   # sin brief todavía
+== Programas ==
+[OK] Python 3.12 (se necesita 3.10 o más)
+[OK] ffmpeg: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+[OK] ffprobe: ffprobe version 6.1.1-3ubuntu5 Copyright (c) 2007-2023 the FFmpeg developers
+[OK] node: v24.22.1
+[OK] npx: 11.19.1
+[OK] git: git version 2.43.0
+[OK] fuentes de subtítulos (Google Fonts OFL en app/fuentes): 7
+[OK] entorno de Python en app/.venv
+
+== Claves (app/.env) ==
+[AVISO] app/.env no existe → copia app/.env.example a app/.env (todas las claves son opcionales)
+[opcional] GOOGLE_API_KEY: que Gemini vea el video y proponga b-roll y muletillas con contexto (sin ella: modo sin LLM) · aistudio.google.com/apikey (tiene nivel gratis)
+[opcional] PEXELS_API_KEY: b-roll gratis de Pexels · pexels.com/api (gratis)
+[opcional] PIXABAY_API_KEY: b-roll gratis de Pixabay (respaldo de Pexels) · pixabay.com/api/docs (gratis)
+[opcional] FREESOUND_API_KEY: efectos de sonido gratis de Freesound · freesound.org/apiv2/apply (gratis)
+[opcional] ELEVENLABS_API_KEY: efectos de sonido generados con IA · elevenlabs.io (paga)
+[opcional] REPLICATE_API_TOKEN: modelos de IA de Replicate (opcional) · replicate.com (paga)
+[opcional] FAL_KEY: b-roll generado con IA en vez de stock · fal.ai (paga)
+[opcional] OPENAI_API_KEY: transcribir en la nube (más rápido) o respaldo si falla la local · platform.openai.com/api-keys (paga, ~0,006 USD por minuto); úsala con TRANSCRIPTION=openai
+[OK] transcripción: en tu computador (gratis, Whisper local)
+  Modo sin LLM: cortes, subtítulos, color y música funcionan; el b-roll sale de palabras clave y las muletillas de una lista (sin contexto). Con GOOGLE_API_KEY (gratis) Gemini lo hace mejor.
+  Aviso: sin Pexels ni Pixabay el video sale sin b-roll (todo lo demás funciona).
+
+== Brief ==
+[FALTA] perfil/brief.json → corre la skill editor-brief (marca, líneas, referencias, música, motion)
+
+Faltan 1 cosas obligatorias.
+exit=1
+
+$ cp perfil/brief.ejemplo.json perfil/brief.json  # simula editor-brief
+$ app/.venv/bin/python -I tools/brief.py validar
+ok · Marca de Ejemplo · líneas: reel-hablado, tutorial-pantalla · motion: hyperframes
+$ python3 -I tools/doctor.py
+== Programas ==
+[OK] Python 3.12 (se necesita 3.10 o más)
+[OK] ffmpeg: ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+[OK] ffprobe: ffprobe version 6.1.1-3ubuntu5 Copyright (c) 2007-2023 the FFmpeg developers
+[OK] node: v24.22.1
+[OK] npx: 11.19.1
+[OK] git: git version 2.43.0
+[OK] fuentes de subtítulos (Google Fonts OFL en app/fuentes): 7
+[OK] entorno de Python en app/.venv
+
+== Claves (app/.env) ==
+[AVISO] app/.env no existe → copia app/.env.example a app/.env (todas las claves son opcionales)
+[opcional] GOOGLE_API_KEY: que Gemini vea el video y proponga b-roll y muletillas con contexto (sin ella: modo sin LLM) · aistudio.google.com/apikey (tiene nivel gratis)
+[opcional] PEXELS_API_KEY: b-roll gratis de Pexels · pexels.com/api (gratis)
+[opcional] PIXABAY_API_KEY: b-roll gratis de Pixabay (respaldo de Pexels) · pixabay.com/api/docs (gratis)
+[opcional] FREESOUND_API_KEY: efectos de sonido gratis de Freesound · freesound.org/apiv2/apply (gratis)
+[opcional] ELEVENLABS_API_KEY: efectos de sonido generados con IA · elevenlabs.io (paga)
+[opcional] REPLICATE_API_TOKEN: modelos de IA de Replicate (opcional) · replicate.com (paga)
+[opcional] FAL_KEY: b-roll generado con IA en vez de stock · fal.ai (paga)
+[opcional] OPENAI_API_KEY: transcribir en la nube (más rápido) o respaldo si falla la local · platform.openai.com/api-keys (paga, ~0,006 USD por minuto); úsala con TRANSCRIPTION=openai
+[OK] transcripción: en tu computador (gratis, Whisper local)
+  Modo sin LLM: cortes, subtítulos, color y música funcionan; el b-roll sale de palabras clave y las muletillas de una lista (sin contexto). Con GOOGLE_API_KEY (gratis) Gemini lo hace mejor.
+  Aviso: sin Pexels ni Pixabay el video sale sin b-roll (todo lo demás funciona).
+
+== Brief ==
+[OK] perfil/brief.json · Marca de Ejemplo · líneas: reel-hablado, tutorial-pantalla · motion: hyperframes
+  Validación completa: app/.venv/bin/python -I tools/brief.py validar
+
+Todo listo.
+exit=0

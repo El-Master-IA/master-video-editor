@@ -1,0 +1,40 @@
+# Motion: render corto de tarjetas con la marca de ejemplo (Node v24.22.1)
+
+$ python3 -I tools/motion_tarjeta.py cta --texto "Sígueme para más" --segundos 2.5 --brief perfil/brief.ejemplo.json
+[BrowserManager] HeadlessExperimental.beginFrame probe timed out after 2020ms: beginFrame probe timeout during warm-up beginFrame; retrying once with a longer budget.
+[WARN] Calibration: measuring again failed; keeping the samples taken. {"renderJobId":"c680470e-3db7-4585-8db1-7176059d56b2","error":"HeadlessExperimental.beginFrame timed out. Increase the 'protocolTimeout' setting in launch/connect calls for a higher timeout if needed."}
+[WARN] [Render] Measured slow frame capture during auto-worker calibration. {"renderJobId":"c680470e-3db7-4585-8db1-7176059d56b2","multiplier":1.06,"p95Ms":638,"browserRssMb":602,"sampledFrames":[0,18,37,56,74],"sampleMs":[389,638,541,105,82]}
+  [hyperframes] Post-render step 'recordRenderSuccess' failed (render already succeeded): The video state did not answer within 5000 ms. The save may still land later, so save again only through updateState, which waits for it.
+
+  1 HyperFrames skill out of date or missing.
+  For the user: npx hyperframes skills update refreshes them.
+
+Proyecto HyperFrames: motion/cta-sgueme-para-ms
+Renderizando: --yes hyperframes@0.10.46 render --format mp4 --output <repo>/motion/cta-sgueme-para-ms.mp4 --quiet
+ok · motion/cta-sgueme-para-ms.mp4
+Pégalo: python -I tools/pegar_motion.py videos/editados/<video>.mp4 --cierre motion/cta-sgueme-para-ms.mp4
+EXIT 0
+$ ffprobe motion/cta-sgueme-para-ms.mp4
+codec_name=h264
+width=1080
+height=1920
+duration=2.500000
+
+$ app/.venv/bin/python -I tools/motion_tarjeta.py lower_third --texto "Nombre Apellido" --detalle "Cargo o tema" --segundos 2 --motor remotion --brief perfil/brief.ejemplo.json
+(primer intento: timeout de 300 s por la carga del equipo y la descarga de Chrome headless; se subió a 900 s)
+Motor Remotion (opcional). Licencia: gratis para personas y empresas de hasta 3 personas.
+  Aviso: Logo no encontrado: perfil/marca/logo.png (se usa la inicial de la marca)
+ok · motion/lower-third-nombre-apellido.mp4
+EXIT 0
+$ ffprobe motion/lower-third-nombre-apellido.mp4
+codec_name=h264
+width=1080
+height=1920
+duration=2.000000
+
+$ cd remotion && npx tsc --noEmit
+sin errores de tipos
+
+Nota: se probó además renderizar el lower third de Remotion como WebM con transparencia (VP8 + alfa) y superó
+15 minutos en el servidor de pruebas (carga ~50); se dejó el render en MP4 (opaco), que sí está verificado. El
+lower third transparente queda pendiente para Remotion; con HyperFrames sale en WebM transparente por defecto.
